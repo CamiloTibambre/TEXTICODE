@@ -2,7 +2,18 @@
   "name": "texticode-api",
   "main": "worker.js",
   "compatibility_date": "2026-11-30",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
   "keep_vars": true,
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "e7eabb932e55480e81f456bf09f56c59"
+    }
+  ]
 }
