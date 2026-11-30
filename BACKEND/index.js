@@ -57,6 +57,14 @@ app.get('/api/auth/validar-token', limiteTokenRecuperacion)
 app.post('/api/auth/cambiar-contrasena', limiteTokenRecuperacion)
 
 app.get('/health', async (req, res) => {
+  if (typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers') {
+    try {
+      await checkDatabaseConnection()
+      return res.json({ ok: true, service: 'texticode-api', plataforma: 'cloudflare-workers', conexion: 'hyperdrive', db: 'ok' })
+    } catch {
+      return res.status(503).json({ ok: false, service: 'texticode-api', db: 'error' })
+    }
+  }
   res.json({ ok: true, service: 'texticode-api' })
 })
 
@@ -139,6 +147,6 @@ export async function startServer() {
   })
 }
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !(typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers')) {
   startServer()
 }

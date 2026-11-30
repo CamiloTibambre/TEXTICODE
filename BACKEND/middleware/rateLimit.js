@@ -15,19 +15,19 @@ function claveCliente(req) {
 export function rateLimit({ ventanaMs, max, clave, mensaje = 'Demasiados intentos. Intenta de nuevo más tarde.' }) {
   const contadores = new Map()
 
-  // Limpieza periódica para que el mapa no crezca sin límite.
-  const limpieza = setInterval(() => {
-    const ahora = Date.now()
-    for (const [k, v] of contadores) {
-      if (v.reinicio <= ahora) contadores.delete(k)
-    }
-  }, ventanaMs)
-  limpieza.unref?.()
+  let proximaLimpieza = Date.now() + ventanaMs
 
   return (req, res, next) => {
     const extra = clave ? String(clave(req) || '').trim().toLowerCase() : ''
     const k = `${claveCliente(req)}|${extra}`
     const ahora = Date.now()
+
+    if (ahora >= proximaLimpieza) {
+      for (const [clave, valor] of contadores) {
+        if (valor.reinicio <= ahora) contadores.delete(clave)
+      }
+      proximaLimpieza = ahora + ventanaMs
+    }
 
     let entrada = contadores.get(k)
     if (!entrada || entrada.reinicio <= ahora) {

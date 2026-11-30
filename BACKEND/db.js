@@ -1,8 +1,11 @@
 import fs from 'fs'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import pg from 'pg'
 import { env } from './config/env.js'
 
-const { Pool } = pg
+const { Pool, Client } = pg
+const enWorkers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
+export const contextoHyperdrive = new AsyncLocalStorage()
 
 // Detecta si la base es local (Docker) o remota (Supabase)
 function usarSSL(connectionString) {
@@ -51,10 +54,27 @@ function urlSinParametrosSSL(connectionString) {
   }
 }
 
-const pool = new Pool({
+const configuracionLocal = {
   connectionString: urlSinParametrosSSL(env.databaseUrl),
-  ssl: configuracionSSL(),
-})
+  ssl: enWorkers ? false : configuracionSSL(),
+}
+
+async function conectarWorker() {
+  const connectionString = contextoHyperdrive.getStore()
+  if (!connectionString) throw new Error('Hyperdrive no configurado')
+  const client = new Client({ connectionString, ssl: false })
+  await client.connect()
+  client.release = () => { client.end().catch(() => {}) }
+  return client
+}
+
+const pool = enWorkers ? {
+  connect: conectarWorker,
+  async query(...args) {
+    const client = await conectarWorker()
+    try { return await client.query(...args) } finally { await client.end() }
+  },
+} : new Pool(configuracionLocal)
 
 export async function checkDatabaseConnection() {
   const client = await pool.connect()

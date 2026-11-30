@@ -2,7 +2,8 @@ import dotenv from 'dotenv'
 
 dotenv.config()
 
-const REQUIRED = ['DATABASE_URL', 'JWT_SECRET']
+const enWorkers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
+const REQUIRED = enWorkers ? ['JWT_SECRET'] : ['DATABASE_URL', 'JWT_SECRET']
 
 export function requireEnv(name) {
   const value = process.env[name]
@@ -20,7 +21,7 @@ export function validateEnv() {
 }
 
 export const env = {
-  databaseUrl: requireEnv('DATABASE_URL'),
+  databaseUrl: enWorkers ? (process.env.DATABASE_URL || '') : requireEnv('DATABASE_URL'),
   jwtSecret: requireEnv('JWT_SECRET'),
   jwtExpires: process.env.JWT_EXPIRES || '8h',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
