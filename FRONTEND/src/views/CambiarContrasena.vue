@@ -375,7 +375,7 @@ onMounted(async () => {
   if (!token.value) { estado.value = 'invalido'; return }
 
   try {
-    const res = await fetch(`/api/auth/validar-token?token=${token.value}`)
+    const res = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/auth/validar-token?token=${token.value}`)
     estado.value = res.ok ? 'formulario' : 'invalido'
   } catch {
     estado.value = 'formulario'
@@ -391,7 +391,7 @@ async function cambiarPassword() {
   if (!formValido.value) { triggerShake(); return }
   cargando.value = true; errorGeneral.value = ''
   try {
-    const res  = await fetch('/api/auth/cambiar-contrasena', {
+    const res  = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/auth/cambiar-contrasena`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: token.value, nuevaPassword: nuevaPassword.value })
     })
