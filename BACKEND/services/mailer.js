@@ -7,6 +7,7 @@
 // Recibe el mismo formato de mensaje que @sendgrid/mail:
 //   { to, from, replyTo, subject, html, text }
 // donde to/from/replyTo pueden ser 'correo', { email, name } o un arreglo.
+// Variables: RESEND_API_KEY, RESEND_FROM_EMAIL y (opcional) RESEND_REPLY_TO.
 
 const RESEND_URL = 'https://api.resend.com/emails'
 
@@ -55,7 +56,8 @@ export async function enviarConResend(msg) {
   }
   if (msg.html) body.html = msg.html
   if (msg.text) body.text = msg.text
-  const replyTo = lista(msg.replyTo || msg.reply_to)
+  // Si el mensaje no trae replyTo, las respuestas van a RESEND_REPLY_TO (p. ej. soporte@texticode.com)
+  const replyTo = lista(msg.replyTo || msg.reply_to || process.env.RESEND_REPLY_TO)
   if (replyTo.length) body.reply_to = replyTo
 
   const res = await fetch(RESEND_URL, {
