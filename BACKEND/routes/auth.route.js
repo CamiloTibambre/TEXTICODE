@@ -2,6 +2,7 @@ import { exchangeMobileAuthCode, upsertGoogleTokens } from './googleCalendar.js'
 import express  from 'express'
 import crypto   from 'crypto'
 import sgMail   from '@sendgrid/mail'
+import { resendActivo, enviarConResend } from '../services/mailer.js'
 import db       from '../db.js'
 import bcrypt   from 'bcryptjs'
 import { env } from '../config/env.js'
@@ -269,7 +270,8 @@ router.post('/recuperar-contrasena', async (req, res) => {
     const enlace = `${env.frontendUrl}/cambiar-contrasena?token=${token}`
     console.log('[recuperar-contrasena] token generado, enviando correo')
 
-    const sgResponse = await sgMail.send({
+    const enviarCorreo = resendActivo() ? enviarConResend : (msg) => sgMail.send(msg)
+    const sgResponse = await enviarCorreo({
       to:      usuario.Correo,
       from:    env.sendgridFromEmail,
       subject: 'Texticode — Cambiar contraseña',
@@ -289,7 +291,7 @@ router.post('/recuperar-contrasena', async (req, res) => {
         motivo:    'Recibes este correo porque se pidió recuperar la contraseña de tu cuenta.',
       }),
     })
-    console.log('[recuperar-contrasena] sgMail.send() OK, status code:', sgResponse?.[0]?.statusCode)
+    console.log(`[recuperar-contrasena] correo enviado (${resendActivo() ? 'Resend' : 'SendGrid'}), status code:`, sgResponse?.[0]?.statusCode)
 
     return res.status(200).json({ mensaje: 'Si el correo está registrado, recibirás el enlace.' })
 

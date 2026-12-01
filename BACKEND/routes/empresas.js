@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import pool from '../db.js'
 import { requireSuperadmin } from '../middleware/auth.js'
 import { obtenerEstadisticas, obtenerEstadisticasPorEmpresa } from '../services/emailService.js'
+import { resendActivo } from '../services/mailer.js'
 
 const router = Router()
 router.use(requireSuperadmin)
@@ -80,7 +81,9 @@ router.get('/correos/estadisticas', async (req, res) => {
     try {
       global = await obtenerEstadisticas(porEmpresa.fecha)
     } catch (err) {
-      errorGlobal = 'No se pudieron consultar las estadísticas de SendGrid.'
+      errorGlobal = resendActivo()
+        ? 'Con Resend no hay estadísticas globales; se muestran los envíos de cada empresa.'
+        : 'No se pudieron consultar las estadísticas de SendGrid.'
       console.warn('[SendGrid] stats:', err.message)
     }
     res.json({ fecha: porEmpresa.fecha, global, errorGlobal, empresas: porEmpresa.empresas })
