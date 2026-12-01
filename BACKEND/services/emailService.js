@@ -5,6 +5,7 @@ dotenv.config();
 
 import sgMail from '@sendgrid/mail';
 import pool from '../db.js';
+import { resendActivo, enviarConResend } from './mailer.js';
 import { esc, plantillaCorreo, tablaDatos, pastilla, aviso, lineaProgreso, boton, enlaceApp } from './emailTemplates.js';
 
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
@@ -12,7 +13,7 @@ sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 // Multiempresa: una sola cuenta de SendGrid y un remitente verificado
 // (SENDGRID_FROM_EMAIL). Lo que cambia por empresa es el NOMBRE visible del
 // remitente, el Reply-To (empresa_config.Email_Notificaciones) y el texto de las plantillas.
-const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL;
+const FROM_EMAIL = process.env.RESEND_API_KEY ? process.env.RESEND_FROM_EMAIL : process.env.SENDGRID_FROM_EMAIL;
 const FROM_NAME_DEFAULT = process.env.SENDGRID_FROM_NAME || 'Texticode';
 const RE_EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
 
@@ -49,7 +50,8 @@ async function registrarEnvio({ empresaId, tipo, destinatario, ordenId = null, e
 
 async function enviarYRegistrar(msg, { empresaId, tipo, ordenId = null }) {
   try {
-    await sgMail.send(msg);
+    if (resendActivo()) await enviarConResend(msg);
+    else await sgMail.send(msg);
   } catch (err) {
     const detalle = err.response?.body?.errors?.[0]?.message || err.message;
     await registrarEnvio({ empresaId, tipo, destinatario: msg.to, ordenId, estado: 'error', error: detalle });
@@ -309,6 +311,12 @@ export async function notificarTareaOperario({
 // Son de la cuenta de SendGrid completa (todas las empresas): solo para uso global.
 // ─────────────────────────────────────────────────────────────────────────────
 export async function obtenerEstadisticas(fecha = null) {
+  // Con Resend no hay estadísticas globales de la cuenta en el plan gratuito;
+  // las estadísticas por empresa (tabla email_envio) siguen funcionando.
+  if (resendActivo()) {
+    throw new Error('Estadísticas globales no disponibles con Resend');
+  }
+
   // Fix: antes se usaba new Date().toISOString(), que da la fecha en UTC.
   // Eso hacía que, según la hora del día, el endpoint calculara "hoy" con
   // un día de diferencia respecto a la hora local de Colombia, y por lo
