@@ -1,0 +1,36 @@
+name: Copiar main a kvnwagner/TEXTICODE
+
+# Cada vez que algo entra al main de este repo (CamiloTibambre/TEXTICODE),
+# lo copia al main de kvnwagner/TEXTICODE, que es el que despliegan
+# Cloudflare (texticode.com) y Render (api.texticode.com).
+#
+# Necesita el secreto SYNC_TOKEN en este repo: un token fine-grained de
+# kvnwagner con permiso Contents: Read and write SOLO sobre kvnwagner/TEXTICODE.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copiar-a-kvnwagner
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    # Este archivo también llega al repo de kvnwagner al sincronizar; allá no debe correr.
+    if: github.repository == 'CamiloTibambre/TEXTICODE'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copiar main a kvnwagner/TEXTICODE
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "Falta el secreto SYNC_TOKEN en este repo"; exit 1
+          fi
+          git clone --bare https://github.com/CamiloTibambre/TEXTICODE.git upstream.git
+          cd upstream.git
+          git push --force "https://x-access-token:${SYNC_TOKEN}@github.com/kvnwagner/TEXTICODE.git" main:main
