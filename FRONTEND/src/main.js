@@ -8,6 +8,7 @@ import './assets/tokens.css'      // sistema de diseño (variables)
 import './assets/components.css'  // botones, skeleton, utilidades
 import './assets/motion.css'      // animaciones globales
 import './assets/theme-dark.css'  // modo oscuro (paleta Grafito Industrial)
+import './assets/perf-mobile.css' // celular/tablet: quita decoración costosa (va de último)
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -27,7 +28,13 @@ app.use(router)
 // Animaciones
 app.use(ScrollRevealPlugin)
 app.use(RipplePlugin)
-app.use(TiltPlugin)
+// El tilt 3D solo tiene sentido con mouse; en táctil no se registra
+// (la directiva queda como no-op para que v-tilt no rompa las plantillas).
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  app.use(TiltPlugin)
+} else {
+  app.directive('tilt', {})
+}
 
 app.mount('#app')
 

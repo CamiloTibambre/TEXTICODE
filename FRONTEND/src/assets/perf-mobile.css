@@ -1,0 +1,55 @@
+/* ═══════════════════════════════════════════════════════════════
+   texticode-vue/src/assets/perf-mobile.css
+   Rendimiento en celulares y tablets.
+
+   En pantallas táctiles o de hasta 1024 px quitamos solo la
+   decoración que más cuesta a la GPU de un móvil:
+   - Orbes de fondo con filter: blur(80px) animados en bucle
+     (opacidad 0.07: casi no se ven, pero repintan cada frame).
+   - backdrop-filter (vidrio esmerilado) en sidebar y chips.
+   - Animaciones decorativas infinitas (anillo del logo, float, glow).
+   Spinners y skeletons NO se tocan: comunican estado de carga.
+   Se importa de último en main.js para ganar la cascada.
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+  /* Fondos decorativos de cada vista y del shell */
+  .bg-orbs .orb,
+  .app-ambient .ambient-orb {
+    display: none !important;
+  }
+
+  /* Vidrio esmerilado → fondo casi opaco, mismo aspecto, sin blur */
+  .glass-chip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+  }
+  .sidebar-panel,
+  .toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Animaciones decorativas infinitas */
+  .logo-ring,
+  .logo-spark,
+  .logo-glow,
+  .float,
+  .glow-pulse,
+  .oc-bar-fill::after {
+    animation: none !important;
+  }
+
+  /* El reveal con blur obliga a repintar con filtro: solo opacidad + movimiento */
+  .reveal-blur {
+    filter: none !important;
+  }
+
+  /* El hover no existe en táctil: evitamos capas extra de will-change */
+  .card-lift,
+  .card-glow,
+  .card-shimmer {
+    will-change: auto !important;
+  }
+}

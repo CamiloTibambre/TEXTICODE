@@ -509,26 +509,29 @@ async function guardar() {
 
 // ── onMounted ──────────────────────────────────────────────
 onMounted(async () => {
-  try {
-    const data = await getMateriales()
-    materiales.value = data.map(mapearMaterial)
-    animateBars()
-  } catch (err) {
-    console.error('Error cargando materiales:', err)
+  // Materiales y usuarios en paralelo: antes iban uno tras otro y en
+  // redes móviles (3G/4G) eso duplicaba el tiempo hasta ver la tabla.
+  const [resMateriales, resUsuarios] = await Promise.allSettled([
+    getMateriales(),
+    getUsuarios(),
+  ])
+
+  if (resMateriales.status === 'fulfilled') {
+    materiales.value = (Array.isArray(resMateriales.value) ? resMateriales.value : []).map(mapearMaterial)
+  } else {
+    console.error('Error cargando materiales:', resMateriales.reason)
     toast.error('No se pudo cargar el inventario. Revisa tu conexión y recarga la página.')
   }
 
-  try {
-    const usuarios = await getUsuarios()
-    clientes.value = usuarios
+  if (resUsuarios.status === 'fulfilled') {
+    clientes.value = resUsuarios.value
       .filter(u => (u.Rol || u.Nombre_Rol || '').toLowerCase() === 'cliente' && u.Estado === 'activo')
       .map(u => ({ id: u.Id_Usuario, nombre: u.Nombre_Completo }))
-  } catch (err) {
-    console.error('Error cargando clientes:', err)
-  } finally {
-    cargandoVista.value = false
+  } else {
+    console.error('Error cargando clientes:', resUsuarios.reason)
   }
 
+  cargandoVista.value = false
   animateBars()
 })
 </script>
