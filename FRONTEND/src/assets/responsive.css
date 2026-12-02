@@ -32,6 +32,52 @@
   }
 }
 
+/* ─────────────── TABLAS EN TABLET Y CELULAR (≤ 1180 px) ─────────────── */
+@media (max-width: 1180px) {
+  /* Contenedores con scroll horizontal: sirven de referencia (cqi) para
+     que las filas desplegadas midan lo que se ve, no lo que mide la tabla */
+  .app-content .tx-table-scroll,
+  .app-content .card:has(> table),
+  :is(.tx-modal, .tx-drawer) .detalle-ordenes {
+    container-type: inline-size;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  /* Columna de acciones (editar, eliminar, ver, descargar...) fija a la
+     derecha: la tabla se desliza por debajo y los botones siempre se ven.
+     Aplica a toda tabla cuya última columna tenga botones o enlaces.
+     Las filas desplegadas (td con colspan) no se fijan. */
+  :is(.app-content, .tx-modal, .tx-drawer) table:has(tbody td:last-child:not([colspan]) :is(button, a))
+    :is(th, td):last-child:not([colspan]) {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--th-surface, var(--color-surface, #fff));
+    box-shadow: -10px 0 12px -10px rgba(15, 23, 42, 0.28);
+  }
+  :is(.app-content, .tx-modal, .tx-drawer) table:has(tbody td:last-child:not([colspan]) :is(button, a))
+    thead th:last-child:not([colspan]) {
+    z-index: 11; /* encima de los encabezados sticky (z 10) */
+    background: var(--th-surface-2, var(--color-surface-2, #f8fafc));
+  }
+
+  /* Filas desplegadas (comprobantes del cliente, observaciones, avisos de
+     "sin datos"): su contenido se queda quieto en la parte visible y mide
+     el ancho visible, así "Ver" y "Descargar" no quedan fuera de pantalla */
+  :is(.app-content, .tx-modal, .tx-drawer) table td[colspan] > * {
+    position: sticky;
+    left: 12px;
+    width: calc(100cqi - 24px);
+    max-width: calc(100cqi - 24px);
+  }
+  :is(.app-content, .tx-modal, .tx-drawer) table td[colspan] {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
 /* ─────────────── CELULAR (≤ 767 px) ─────────────── */
 @media (max-width: 767px) {
   .app-content .layout > .main,
@@ -109,23 +155,8 @@
   .app-content .table-box td { white-space: nowrap; }
   .app-content .table-box td .cell-wrap,
   .app-content .table-box td p { white-space: normal; }
-
-  /* Columna de acciones (editar, eliminar, ver, descargar...) fija a la
-     derecha: la tabla se desliza por debajo y los botones siempre se ven.
-     Solo aplica si la última celda tiene botones o enlaces de acción. */
-  .app-content .table-box table:has(tbody td:last-child :is(button, a)) :is(th, td):last-child,
-  .app-content .card > table:has(tbody td:last-child :is(button, a)) :is(th, td):last-child {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    background: var(--th-surface, var(--color-surface, #fff));
-    box-shadow: -10px 0 12px -10px rgba(15, 23, 42, 0.28);
-  }
-  .app-content .table-box table:has(tbody td:last-child :is(button, a)) thead th:last-child,
-  .app-content .card > table:has(tbody td:last-child :is(button, a)) thead th:last-child {
-    z-index: 11; /* encima de los encabezados sticky (z 10) */
-    background: var(--th-surface-2, var(--color-surface-2, #f8fafc));
-  }
+  :is(.tx-modal, .tx-drawer) .detalle-ordenes table { min-width: 600px; }
+  :is(.tx-modal, .tx-drawer) .detalle-ordenes :is(th, td) { white-space: nowrap; }
 
   /* Tablas que viven directo en una tarjeta (Roles) */
   .app-content .card:has(> table) {
