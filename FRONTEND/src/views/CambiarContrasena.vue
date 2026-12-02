@@ -57,7 +57,7 @@
           <span class="ring-spark spark-2"></span>
         </div>
         <div class="logo-glow"></div>
-        <img v-if="!esOscuro" src="/img/LogoTexticode.png" alt="Texticode" class="logo-img">
+        <img v-if="!esOscuro" src="/img/LogoTexticode.webp" alt="Texticode" class="logo-img" width="124" height="124" fetchpriority="high">
         <!-- En oscuro: ícono vectorial + nombre en blanco (el PNG tiene un halo que se ve borroso) -->
         <div v-else class="logo-dark" role="img" aria-label="Texticode">
           <svg viewBox="0 0 48 48" aria-hidden="true">

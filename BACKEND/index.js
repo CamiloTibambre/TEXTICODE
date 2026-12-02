@@ -36,6 +36,9 @@ const allowedOrigins = [
   process.env.FRONTEND_URL,
   'http://localhost:5173',
   'https://localhost:5173',
+  // vite preview (npm run preview): para probar la versión compilada
+  'http://localhost:4173',
+  'https://localhost:4173',
 ].filter(Boolean)
 
 app.use(cors({ 

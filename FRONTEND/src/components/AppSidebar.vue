@@ -19,7 +19,7 @@
               <span class="logo-spark spark-1"></span>
               <span class="logo-spark spark-2"></span>
             </span>
-            <img src="/img/LogoTexticode.png" alt="">
+            <img src="/img/LogoTexticode.webp" alt="" width="84" height="84" decoding="async">
           </span>
           <!-- Ícono vectorial: nítido y toma el color del tema (azul / blanco) -->
           <svg class="logo-mini" viewBox="0 0 48 48" aria-hidden="true">

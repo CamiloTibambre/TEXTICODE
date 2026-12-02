@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Texticode</title>
     <link rel="icon" type="image/jpeg" href="/img/LogoTexticodeMini.jpg" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="Texticode: plataforma para gestionar órdenes de producción, inventario, operarios y entregas de talleres textiles." />
+    <meta name="theme-color" content="#1f3a52" />
+    <!-- Fuente Inter sin bloquear el primer pintado (antes costaba ~800 ms en móvil) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
     <!-- Aplica el tema guardado antes de pintar (evita el destello blanco) -->
     <script>
       (function () {

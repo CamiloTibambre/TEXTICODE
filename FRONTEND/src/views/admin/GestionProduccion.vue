@@ -574,18 +574,23 @@ async function cargarDatos() {
     operarios.value  = dataUsuarios.filter(u => (u.Rol || '').toLowerCase() === 'operario')
     materiales.value = dataMateriales
 
+    // 1) Pintar ya la lista con los datos base: en celular la tabla aparece
+    //    sin esperar las 2 peticiones extra por cada orden.
+    const base = Array.isArray(dataOrdenes) ? dataOrdenes : []
+    ordenes.value = base.map(o => ({ ...o, materialesExtra: [], fasesExtra: [] }))
+    cargando.value = false
+
+    // 2) Completar materiales y fases en segundo plano (ambas en paralelo
+    //    por orden; antes iban una detrás de la otra).
     const ordenesCompletas = await Promise.all(
-      dataOrdenes.map(async o => {
-        let materialesExtra = []
-        let fasesExtra = []
-        try {
-          const mats = await getMaterialesDeOrden(o.Id_Orden)
-          materialesExtra = Array.isArray(mats) ? mats : []
-        } catch { materialesExtra = [] }
-        try {
-          const fases = await getFasesDeOrden(o.Id_Orden)
-          fasesExtra = (Array.isArray(fases) ? fases : []).sort((a, b) => a.Numero_Fase - b.Numero_Fase)
-        } catch { fasesExtra = [] }
+      base.map(async o => {
+        const [mats, fases] = await Promise.allSettled([
+          getMaterialesDeOrden(o.Id_Orden),
+          getFasesDeOrden(o.Id_Orden),
+        ])
+        const materialesExtra = mats.status === 'fulfilled' && Array.isArray(mats.value) ? mats.value : []
+        const fasesExtra = (fases.status === 'fulfilled' && Array.isArray(fases.value) ? fases.value : [])
+          .sort((a, b) => a.Numero_Fase - b.Numero_Fase)
         return { ...o, materialesExtra, fasesExtra }
       })
     )
