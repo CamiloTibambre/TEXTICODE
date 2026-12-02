@@ -38,9 +38,11 @@ import ConfirmDialog from './components/base/ConfirmDialog.vue'
 import PrintHost from './components/base/PrintHost.vue'
 import { useSidebar, prefiereMenosMovimiento } from './composables/useSidebar'
 import { useTheme } from './composables/useTheme'
+import { useViewport } from './composables/useViewport'
 
 const route = useRoute()
 const { collapsed } = useSidebar()
+const { modo } = useViewport()
 const contentEl = ref(null)
 
 // El sidebar se muestra en toda ruta protegida por rol (meta.rol).
@@ -57,7 +59,8 @@ watch(mostrarSidebar, (v) => setPermitido(v), { immediate: true })
 // reflow) y luego deslizamos el contenido con transform para que el cambio
 // se sienta continuo, sin animar width/padding cuadro a cuadro.
 watch(collapsed, async (estaColapsado) => {
-  if (!mostrarSidebar.value || prefiereMenosMovimiento()) return
+  // En celular/tablet el ancho del contenido no cambia al abrir el menú
+  if (!mostrarSidebar.value || modo.value !== 'escritorio' || prefiereMenosMovimiento()) return
   await nextTick()
   const el = contentEl.value
   if (!el || typeof el.animate !== 'function') return
@@ -127,6 +130,26 @@ body {
 }
 .has-sidebar.sidebar-collapsed .app-content {
   padding-left: var(--sidebar-width-collapsed);
+}
+
+/* Tablet: el menú queda en riel de íconos y se abre encima del contenido */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .has-sidebar .app-content,
+  .has-sidebar.sidebar-collapsed .app-content {
+    padding-left: var(--sidebar-width-collapsed);
+  }
+}
+
+/* Celular: sin margen lateral; deja espacio a la barra superior */
+@media (max-width: 767px) {
+  .has-sidebar .app-content,
+  .has-sidebar.sidebar-collapsed .app-content {
+    padding-left: 0;
+    padding-top: calc(var(--topbar-height, 56px) + env(safe-area-inset-top));
+  }
+  .has-sidebar .app-content > .layout {
+    min-height: calc(100vh - var(--topbar-height, 56px));
+  }
 }
 
 /* Las vistas traen su propio contenedor .layout de 100vh */
