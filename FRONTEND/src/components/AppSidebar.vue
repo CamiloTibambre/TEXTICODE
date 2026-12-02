@@ -1,7 +1,35 @@
 <template>
+  <!-- Celular: barra superior con botón de menú (el sidebar es un cajón) -->
+  <header v-if="modo === 'movil'" class="topbar-movil">
+    <button
+      type="button"
+      class="topbar-menu-btn"
+      aria-label="Abrir menú"
+      :aria-expanded="cajonAbierto"
+      aria-controls="tx-sidebar"
+      @click="abrirCajon"
+    >
+      <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+      </svg>
+    </button>
+    <span class="topbar-titulo">{{ tituloActual }}</span>
+    <RouterLink :to="inicio" class="topbar-logo" aria-label="Texticode, ir al inicio">
+      <img src="/img/LogoTexticode.webp" alt="" width="36" height="36" decoding="async">
+    </RouterLink>
+  </header>
+
+  <!-- Fondo oscuro detrás del menú abierto (celular y tablet) -->
+  <Transition name="sb-backdrop">
+    <div v-if="hayOverlay" class="sidebar-backdrop" aria-hidden="true" @click="cerrarOverlay"></div>
+  </Transition>
+
   <aside
+    id="tx-sidebar"
     class="sidebar"
-    :class="{ collapsed: contraido, flotando: abiertoTemporal, ready: listo }"
+    :class="{ collapsed: contraido, flotando: abiertoTemporal, ready: listo, 'es-movil': modo === 'movil', 'cajon-abierto': cajonAbierto }"
+    :aria-hidden="modo === 'movil' && !cajonAbierto ? 'true' : undefined"
+    :inert="modo === 'movil' && !cajonAbierto ? true : undefined"
     aria-label="Navegación principal"
     @pointerenter="alEntrar"
     @pointerleave="alSalir"
@@ -11,6 +39,12 @@
     <!-- Panel: siempre mide --sidebar-width; al colapsar se recorta con
          clip-path (sin animar width) y el texto se desvanece. -->
     <div class="sidebar-panel">
+      <!-- Celular: cerrar el cajón -->
+      <button v-if="modo === 'movil'" type="button" class="cajon-cerrar" aria-label="Cerrar menú" @click="cerrarOverlay">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+        </svg>
+      </button>
       <div class="sidebar-top">
         <!-- Logo: completo ↔ mini -->
         <RouterLink :to="inicio" class="logo" :aria-label="`Texticode, ir a ${menuItems[0]?.label || 'inicio'}`">
@@ -128,12 +162,12 @@
       <button
         type="button"
         class="collapse-btn"
-        :aria-label="collapsed ? 'Expandir menú' : 'Contraer menú'"
-        :aria-expanded="!collapsed"
+        :aria-label="botonExpande ? 'Expandir menú' : 'Contraer menú'"
+        :aria-expanded="!botonExpande"
         @click="toggle"
-        @mouseenter="mostrarTooltip($event, collapsed ? 'Expandir menú' : 'Contraer menú', true)"
+        @mouseenter="mostrarTooltip($event, botonExpande ? 'Expandir menú' : 'Contraer menú', true)"
         @mouseleave="ocultarTooltip"
-        @focus="mostrarTooltip($event, collapsed ? 'Expandir menú' : 'Contraer menú', true)"
+        @focus="mostrarTooltip($event, botonExpande ? 'Expandir menú' : 'Contraer menú', true)"
         @blur="ocultarTooltip"
       >
         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
@@ -166,6 +200,7 @@ import { useSidebar } from '../composables/useSidebar'
 import { useConfirm } from '../composables/useConfirm'
 import PerfilDrawer from './PerfilDrawer.vue'
 import { useTheme } from '../composables/useTheme'
+import { useViewport } from '../composables/useViewport'
 
 const props = defineProps({
   rol: { type: String, required: true }
@@ -181,28 +216,70 @@ const { collapsed, toggle: alternarFijo } = useSidebar()
 // se abre flotando sobre el contenido, sin moverlo; al salir vuelve a
 // contraerse. El estado guardado (contraído / expandido) no cambia.
 const hoverAbierto = ref(false)
-const abiertoTemporal = computed(() => collapsed.value && hoverAbierto.value)
-const contraido = computed(() => collapsed.value && !hoverAbierto.value)
 let timerHover = null
+
+// ── TAMAÑO DE PANTALLA ──
+// Celular: el menú es un cajón que se abre con el botón de la barra superior.
+// Tablet: siempre en riel de íconos; el botón lo abre ENCIMA del contenido
+//         (el contenido no se encoge, así cabe en 768–1180 px).
+// Escritorio: igual que siempre (estado guardado + hover).
+const { modo } = useViewport()
+const cajonAbierto  = ref(false)   // celular
+const tabletAbierto = ref(false)   // tablet
+
+const abiertoTemporal = computed(() => {
+  if (modo.value === 'tablet') return tabletAbierto.value
+  if (modo.value === 'movil') return false
+  return collapsed.value && hoverAbierto.value
+})
+const contraido = computed(() => {
+  if (modo.value === 'tablet') return !tabletAbierto.value
+  if (modo.value === 'movil') return false
+  return collapsed.value && !hoverAbierto.value
+})
+const botonExpande = computed(() => (modo.value === 'tablet' ? !tabletAbierto.value : collapsed.value))
+const hayOverlay   = computed(() => (modo.value === 'movil' && cajonAbierto.value) || (modo.value === 'tablet' && tabletAbierto.value))
+
+function abrirCajon() {
+  cajonAbierto.value = true
+}
+function cerrarOverlay() {
+  cajonAbierto.value  = false
+  tabletAbierto.value = false
+}
+function alTeclear(e) {
+  if (e.key === 'Escape' && hayOverlay.value) cerrarOverlay()
+}
+
+// Con el cajón abierto en celular, la página de atrás no hace scroll
+watch(() => modo.value === 'movil' && cajonAbierto.value, (bloquear) => {
+  document.documentElement.style.overflow = bloquear ? 'hidden' : ''
+})
+// Al cambiar de tamaño (girar la tablet, etc.) se cierra lo que estaba abierto
+watch(modo, cerrarOverlay)
 
 function programarHover(valor, ms) {
   clearTimeout(timerHover)
   timerHover = setTimeout(() => { hoverAbierto.value = valor }, ms)
 }
 function alEntrar(e) {
+  if (modo.value !== 'escritorio') return
   if (e.pointerType && e.pointerType !== 'mouse') return   // en táctil, solo el botón
   if (collapsed.value) programarHover(true, 120)
 }
 function alSalir(e) {
+  if (modo.value !== 'escritorio') return
   if (e.pointerType && e.pointerType !== 'mouse') return
   // Si el foco sigue dentro (navegando con teclado), no se cierra
   if (sidebarTieneFoco()) { clearTimeout(timerHover); return }
   programarHover(false, 220)
 }
 function alEnfocar(e) {
+  if (modo.value !== 'escritorio') return
   if (collapsed.value && e.target?.matches?.(':focus-visible')) programarHover(true, 0)
 }
 function alDesenfocar(e) {
+  if (modo.value !== 'escritorio') return
   const aside = e.currentTarget
   if (!aside.contains(e.relatedTarget) && !aside.matches(':hover')) programarHover(false, 120)
 }
@@ -214,6 +291,10 @@ function sidebarTieneFoco() {
 function toggle() {
   clearTimeout(timerHover)
   hoverAbierto.value = false
+  if (modo.value === 'tablet') {
+    tabletAbierto.value = !tabletAbierto.value
+    return
+  }
   alternarFijo()
 }
 
@@ -276,6 +357,7 @@ const menuConfig = {
 const panelLabel = computed(() => menuConfig[props.rol]?.label || '')
 const menuItems  = computed(() => menuConfig[props.rol]?.items || [])
 const inicio     = computed(() => menuItems.value[0]?.to || '/')
+const tituloActual = computed(() => menuItems.value.find(i => i.to === route.path)?.label || panelLabel.value)
 
 function esActivo(item) {
   return route.path === item.to
@@ -319,6 +401,7 @@ const railStyle = computed(() => ({
 }))
 
 watch(() => route.path, async () => {
+  cerrarOverlay()   // al elegir una opción, el menú se cierra en celular/tablet
   await nextTick()
   medirRiel()
 })
@@ -334,6 +417,7 @@ onMounted(async () => {
     listo.value = true
     requestAnimationFrame(() => { railAnimado.value = true })
   })
+  document.addEventListener('keydown', alTeclear)
   if ('ResizeObserver' in window && menuEl.value) {
     resizeObs = new ResizeObserver(medirRiel)
     resizeObs.observe(menuEl.value)
@@ -342,6 +426,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   resizeObs?.disconnect()
+  document.removeEventListener('keydown', alTeclear)
+  document.documentElement.style.overflow = ''
 })
 
 // ── TOOLTIP (solo con el menú contraído) ──
@@ -386,6 +472,7 @@ const perfilAbierto = ref(false)
 function abrirPerfil() {
   if (!perfilAccion.value) return
   ocultarTooltip()
+  cerrarOverlay()
   perfilAbierto.value = true
 }
 
@@ -890,6 +977,109 @@ async function pedirCerrarSesion() {
 .theme-ico-enter-active, .theme-ico-leave-active { transition: opacity 0.2s, transform 0.25s var(--ease-out); }
 .theme-ico-enter-from { opacity: 0; transform: rotate(-60deg) scale(0.6); }
 .theme-ico-leave-to   { opacity: 0; transform: rotate(60deg) scale(0.6); }
+
+/* ═══════════ RESPONSIVE ═══════════ */
+
+/* Fondo oscuro detrás del menú abierto (celular / tablet) */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-sidebar) - 1);
+  background: rgba(15, 23, 42, 0.42);
+}
+.sb-backdrop-enter-active,
+.sb-backdrop-leave-active { transition: opacity var(--duration-base) var(--ease-out); }
+.sb-backdrop-enter-from,
+.sb-backdrop-leave-to { opacity: 0; }
+
+/* Barra superior (solo celular) */
+.topbar-movil {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: calc(var(--z-sidebar) - 2);
+  height: var(--topbar-height, 56px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  padding-top: env(safe-area-inset-top);
+  background: rgba(var(--th-glass-rgb, 249, 250, 251), 0.97);
+  border-bottom: 1px solid var(--color-border);
+}
+.topbar-menu-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.topbar-menu-btn:active { background: var(--color-surface-2, rgba(15, 23, 42, 0.06)); }
+.topbar-titulo {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-lg, 17px);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-logo { display: grid; place-items: center; flex-shrink: 0; }
+.topbar-logo img { width: 36px; height: 36px; border-radius: 50%; }
+
+.cajon-cerrar {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.cajon-cerrar:active { background: rgba(15, 23, 42, 0.06); }
+
+/* Celular: el sidebar es un cajón que entra desde la izquierda */
+@media (max-width: 767px) {
+  .sidebar.es-movil {
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    transition: transform var(--duration-slow) var(--ease-out);
+    visibility: hidden;
+  }
+  .sidebar.es-movil.cajon-abierto {
+    transform: none;
+    visibility: visible;
+  }
+  .sidebar.es-movil .sidebar-panel {
+    clip-path: none;
+    background: rgba(var(--th-glass-rgb, 249, 250, 251), 0.99);
+    box-shadow: 16px 0 48px rgba(15, 23, 42, 0.18);
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+  .sidebar.es-movil .sidebar-edge { display: none; }
+}
+
+/* Tablet: el botón de expandir queda más fácil de tocar */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .collapse-btn {
+    width: 32px;
+    height: 32px;
+    left: -16px;
+  }
+}
 </style>
 
 <!-- Estilos del tooltip, que se teletransporta al <body> (no puede ser scoped) -->
@@ -980,4 +1170,12 @@ async function pedirCerrarSesion() {
 :root[data-theme="dark"] .logo-spark {
   background: rgba(242, 244, 241, 0.6);
 }
+
+:root[data-theme="dark"] .topbar-movil {
+  background: rgba(21, 25, 30, 0.97);
+  border-bottom-color: #343A43;
+}
+:root[data-theme="dark"] .topbar-titulo,
+:root[data-theme="dark"] .topbar-menu-btn { color: #F2F4F1; }
+:root[data-theme="dark"] .topbar-logo img { filter: brightness(0) invert(0.95); }
 </style>

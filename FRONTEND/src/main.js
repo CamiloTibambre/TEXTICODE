@@ -9,6 +9,7 @@ import './assets/components.css'  // botones, skeleton, utilidades
 import './assets/motion.css'      // animaciones globales
 import './assets/theme-dark.css'  // modo oscuro (paleta Grafito Industrial)
 import './assets/perf-mobile.css' // celular/tablet: quita decoración costosa (va de último)
+import './assets/responsive.css'   // tablet/celular: ajustes compartidos de las vistas
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

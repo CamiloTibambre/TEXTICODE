@@ -1,0 +1,170 @@
+/* ═══════════════════════════════════════════════════════════════
+   texticode-vue/src/assets/responsive.css
+   Ajustes compartidos para tablet y celular de las vistas internas.
+
+   Todas las vistas usan las mismas piezas (.layout > .main/.content,
+   PageHeader, .kpi-grid, .table-box, .search-box, .select-wrapper...),
+   así que se corrigen aquí una vez en lugar de en 13 archivos.
+   Los selectores van bajo .app-content para ganarle a los estilos
+   scoped de cada vista sin tocar escritorio (> 1180 px).
+   ═══════════════════════════════════════════════════════════════ */
+
+/* En cualquier tamaño: el contenido de una fila flex no debe empujar
+   el ancho de la página (las tablas anchas hacían crecer .main). */
+.app-content .layout > .main,
+.app-content .layout > .content,
+.app-content .layout > main {
+  min-width: 0;
+}
+
+/* Las tablas largas se desplazan dentro de su tarjeta, no la página */
+.app-content .table-box {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+/* ─────────────── TABLET (768–1180 px) ─────────────── */
+@media (max-width: 1180px) {
+  .app-content .layout > .main,
+  .app-content .layout > .content {
+    padding: 24px 20px;
+  }
+}
+
+/* ─────────────── CELULAR (≤ 767 px) ─────────────── */
+@media (max-width: 767px) {
+  .app-content .layout > .main,
+  .app-content .layout > .content {
+    padding: 16px 14px 32px;
+  }
+
+  /* Encabezado: título arriba, acciones debajo a todo el ancho */
+  .app-content .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .app-content .page-header__title { font-size: var(--text-lg); }
+  .app-content .page-header__icon { width: 40px; height: 40px; }
+  .app-content .page-header__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .app-content .page-header__actions > *,
+  .app-content .filters > * {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  /* Grupos de filtros dentro del encabezado: fila completa */
+  .app-content .page-header__actions > .filters {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* El buscador ocupa su propia fila */
+  .app-content .page-header__actions > .search-box,
+  .app-content .filters > .search-box,
+  .app-content .search-box {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+  .app-content .select-wrapper,
+  .app-content .select-wrapper select,
+  .app-content .filter-select {
+    width: 100%;
+  }
+  .app-content .page-header__actions .tx-btn,
+  .app-content .page-header__actions > button {
+    justify-content: center;
+  }
+
+  /* KPIs: dos por fila, compactos */
+  .app-content .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .app-content .kpi-card {
+    min-width: 0;
+    min-height: 64px;
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+  .app-content .kpi-card__icon { width: 34px; height: 34px; }
+  .app-content .kpi-card__label {
+    font-size: var(--text-xs, 12px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Tablas: ancho mínimo legible y scroll horizontal dentro de la tarjeta */
+  .app-content .table-box table { min-width: 640px; }
+  .app-content .table-box th,
+  .app-content .table-box td { white-space: nowrap; }
+  .app-content .table-box td .cell-wrap,
+  .app-content .table-box td p { white-space: normal; }
+
+  /* Tablas que viven directo en una tarjeta (Roles) */
+  .app-content .card:has(> table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-content .card > table { min-width: 560px; }
+
+  /* Preguntas frecuentes (Centro de Soporte): una columna */
+  .app-content .faq-list { grid-template-columns: 1fr; }
+
+  /* Evita el zoom automático de iOS al enfocar un campo (< 16 px) */
+  .app-content input:not([type="checkbox"]):not([type="radio"]),
+  .app-content select,
+  .app-content textarea {
+    font-size: 16px;
+  }
+}
+
+/* ═══════════ MODALES Y FORMULARIOS (se montan fuera de .app-content) ═══════════ */
+
+/* Tablet: el formulario de orden (2 columnas) solo cabe desde 900 px */
+@media (max-width: 900px) {
+  body .tx-modal .orden-form-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  /* El modal sube desde abajo y usa todo el ancho (hoja inferior) */
+  body .tx-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  body .tx-modal {
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  body .tx-modal__header { padding: var(--space-5) var(--space-4) var(--space-3); }
+  body .tx-modal__body   { padding: 0 var(--space-4) var(--space-4); }
+  body .tx-modal__footer {
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+  body .tx-modal__footer > * { flex: 1 1 0; justify-content: center; }
+
+  /* Formularios de 2 columnas → 1 columna (los de 3 quedan: son números cortos) */
+  body .tx-form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+
+  .tx-modal input:not([type="checkbox"]):not([type="radio"]),
+  .tx-modal select,
+  .tx-modal textarea,
+  .tx-drawer input:not([type="checkbox"]):not([type="radio"]),
+  .tx-drawer select,
+  .tx-drawer textarea { font-size: 16px; }
+
+  /* Paneles laterales (perfil, detalle): todo el ancho */
+  body .tx-drawer { width: 100% !important; max-width: 100% !important; }
+}
