@@ -110,6 +110,23 @@
   .app-content .table-box td .cell-wrap,
   .app-content .table-box td p { white-space: normal; }
 
+  /* Columna de acciones (editar, eliminar, ver, descargar...) fija a la
+     derecha: la tabla se desliza por debajo y los botones siempre se ven.
+     Solo aplica si la última celda tiene botones o enlaces de acción. */
+  .app-content .table-box table:has(tbody td:last-child :is(button, a)) :is(th, td):last-child,
+  .app-content .card > table:has(tbody td:last-child :is(button, a)) :is(th, td):last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--th-surface, var(--color-surface, #fff));
+    box-shadow: -10px 0 12px -10px rgba(15, 23, 42, 0.28);
+  }
+  .app-content .table-box table:has(tbody td:last-child :is(button, a)) thead th:last-child,
+  .app-content .card > table:has(tbody td:last-child :is(button, a)) thead th:last-child {
+    z-index: 11; /* encima de los encabezados sticky (z 10) */
+    background: var(--th-surface-2, var(--color-surface-2, #f8fafc));
+  }
+
   /* Tablas que viven directo en una tarjeta (Roles) */
   .app-content .card:has(> table) {
     overflow-x: auto;

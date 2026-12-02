@@ -505,6 +505,9 @@ async function pedirCerrarSesion() {
   left: 0;
   width: var(--sidebar-width);
   height: 100vh;
+  /* dvh = alto VISIBLE: en celular 100vh incluye la barra del navegador
+     y dejaba "Cerrar sesión" cortado abajo */
+  height: 100dvh;
   z-index: var(--z-sidebar);
   pointer-events: none;
 }
@@ -1070,6 +1073,16 @@ async function pedirCerrarSesion() {
     padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
   }
   .sidebar.es-movil .sidebar-edge { display: none; }
+  /* Logo más compacto para que el menú y el pie quepan en celulares bajos */
+  .sidebar.es-movil .logo { height: 72px; }
+  .sidebar.es-movil .logo-full { transform: scale(0.78); }
+  .sidebar.es-movil .sidebar-panel { gap: var(--space-3); }
+}
+
+/* Celulares bajos (SE, mini, horizontal): menos aire entre opciones */
+@media (max-width: 767px) and (max-height: 700px) {
+  .sidebar.es-movil .menu-item { min-height: 40px; }
+  .sidebar.es-movil .sidebar-footer { gap: var(--space-1); }
 }
 
 /* Tablet: el botón de expandir queda más fácil de tocar */
