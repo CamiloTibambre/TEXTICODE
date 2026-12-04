@@ -71,6 +71,76 @@
             Mis Órdenes
             <span class="count-badge">{{ pedidosFiltrados.length }}</span>
           </div>
+
+          <!-- SELECTOR ESTILO MACOS: FORMA DE CARD -->
+          <div ref="macMenuRef" class="mac-view-dropdown">
+            <button
+              type="button"
+              class="mac-trigger-btn"
+              :class="{ 'is-open': menuVistaAbierto }"
+              aria-haspopup="listbox"
+              :aria-expanded="menuVistaAbierto"
+              @click="menuVistaAbierto = !menuVistaAbierto"
+            >
+              <svg v-if="vistaCard === 'detallada'" class="mac-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="2.5" y="3" width="15" height="6" rx="1.8" />
+                <rect x="2.5" y="11" width="15" height="6" rx="1.8" />
+              </svg>
+              <svg v-else-if="vistaCard === 'iconos'" class="mac-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="2.5" y="2.5" width="6" height="6" rx="1.5" />
+                <rect x="11.5" y="2.5" width="6" height="6" rx="1.5" />
+                <rect x="2.5" y="11.5" width="6" height="6" rx="1.5" />
+                <rect x="11.5" y="11.5" width="6" height="6" rx="1.5" />
+              </svg>
+              <svg v-else-if="vistaCard === 'lista'" class="mac-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <line x1="3" y1="5.5" x2="17" y2="5.5" stroke-linecap="round" />
+                <line x1="3" y1="10" x2="17" y2="10" stroke-linecap="round" />
+                <line x1="3" y1="14.5" x2="17" y2="14.5" stroke-linecap="round" />
+              </svg>
+              <svg v-else class="mac-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="2.5" y="3" width="15" height="14" rx="2" />
+                <line x1="2.5" y1="7.5" x2="17.5" y2="7.5" />
+                <line x1="7.5" y1="7.5" x2="7.5" y2="17" />
+              </svg>
+
+              <span class="mac-trigger-label">Forma de card</span>
+
+              <span class="mac-chevrons" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 6.5L8 3.5L11 6.5M5 9.5L8 12.5L11 9.5"/>
+                </svg>
+              </span>
+            </button>
+
+            <Transition name="mac-pop">
+              <div v-if="menuVistaAbierto" class="mac-popover" role="listbox" aria-label="Seleccionar forma de card">
+                <div class="mac-popover-header">Visualización</div>
+                <button
+                  v-for="op in opcionesVista"
+                  :key="op.id"
+                  type="button"
+                  role="option"
+                  class="mac-option"
+                  :class="{ 'is-selected': vistaCard === op.id }"
+                  :aria-selected="vistaCard === op.id"
+                  @click="seleccionarVista(op.id)"
+                >
+                  <span class="mac-check">
+                    <svg v-if="vistaCard === op.id" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.2 8.4L6.4 11.6L12.8 4.6" />
+                    </svg>
+                  </span>
+
+                  <span class="mac-opt-icon" v-html="op.svg"></span>
+
+                  <span class="mac-opt-text">
+                    <span class="mac-opt-title">{{ op.titulo }}</span>
+                    <span class="mac-opt-sub">{{ op.subtitulo }}</span>
+                  </span>
+                </button>
+              </div>
+            </Transition>
+          </div>
         </div>
 
         <div v-if="pedidosFiltrados.length === 0" class="empty-state">
@@ -80,7 +150,10 @@
           <p>No tienes órdenes registradas aún.</p>
         </div>
 
-        <div class="orders-list">
+        <!-- ═══════════════════════════════════════════════════════════
+             VISTA 1: TARJETAS DETALLADAS (LA QUE YA TENÍAS)
+             ═══════════════════════════════════════════════════════════ -->
+        <div v-else-if="vistaCard === 'detallada'" class="orders-list">
           <TransitionGroup name="row">
             <div
               v-for="(o, idx) in pedidosFiltrados"
@@ -210,6 +283,175 @@
             </div>
           </TransitionGroup>
         </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             VISTA 2: ICONOS MEDIANOS (FASE ACTUAL SOLO EN LETRAS, SIN LÍNEA)
+             ═══════════════════════════════════════════════════════════ -->
+        <div v-else-if="vistaCard === 'iconos'" class="orders-grid-compact">
+          <div
+            v-for="(o, idx) in pedidosFiltrados"
+            :key="o.id"
+            class="compact-card"
+            :class="o.cardClass"
+            :style="{ '--row-i': Math.min(idx, 10) }"
+          >
+            <div>
+              <div class="compact-top">
+                <div class="compact-pills">
+                  <span class="order-num-pill">#{{ o.id }}</span>
+                  <span class="badge prio" :class="o.prioridadClass">{{ o.prioridad }}</span>
+                </div>
+                <span class="badge" :class="o.badgeClass">{{ o.estado }}</span>
+              </div>
+
+              <h3 class="compact-title" :title="o.nombre">{{ o.nombre }}</h3>
+              <p class="compact-sub">{{ o.descripcion || 'Sin descripción adicional' }}</p>
+
+              <!-- BLOQUE DE FASE ACTUAL SOLO EN TEXTO -->
+              <div class="compact-phase-box" :class="o.cardClass">
+                <span class="compact-phase-label">Fase actual</span>
+                <strong class="compact-phase-text">{{ textoFaseActual(o) }}</strong>
+                <span class="compact-phase-units">
+                  {{ o.unidadesRealizadas }} de {{ o.cantidad }} prendas fabricadas
+                </span>
+              </div>
+            </div>
+
+            <div class="compact-footer">
+              <div class="compact-date">
+                <span>Entrega estimada</span>
+                <strong :class="o.fechaClass">{{ o.fechaEntrega }}</strong>
+              </div>
+              <button
+                class="btn-pdf btn-pdf--sm"
+                :class="{ 'btn-pdf-disabled': o.estado !== 'Completada' }"
+                :disabled="o.estado !== 'Completada' || descargando[o.id]"
+                @click="comprobanteSeleccionado = o.comprobante"
+              >
+                Comprobante
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             VISTA 3: LISTA COMPACTA (PANELES DE LADO A LADO 2.5x MÁS ALTOS)
+             ═══════════════════════════════════════════════════════════ -->
+        <div v-else-if="vistaCard === 'lista'" class="orders-wide-list">
+          <div
+            v-for="(o, idx) in pedidosFiltrados"
+            :key="o.id"
+            class="wide-list-card"
+            :class="o.cardClass"
+            :style="{ '--row-i': Math.min(idx, 10) }"
+          >
+            <!-- Franja de color izquierda -->
+            <div class="wide-list-stripe" :class="o.estadoClass"></div>
+
+            <div class="wide-list-content">
+              <!-- ZONA 1: IDENTIFICACIÓN, TÍTULO, DESCRIPCIÓN Y MATERIALES -->
+              <div class="wide-col-info">
+                <div class="wide-badges">
+                  <span class="order-num-pill">#{{ o.id }}</span>
+                  <span class="badge" :class="o.badgeClass">{{ o.estado }}</span>
+                  <span class="badge prio" :class="o.prioridadClass">{{ o.prioridad }}</span>
+                </div>
+                <h3 class="wide-title">{{ o.nombre }}</h3>
+                <p v-if="o.descripcion" class="wide-desc">{{ o.descripcion }}</p>
+                <div v-if="o.materiales.length" class="wide-materials">
+                  <span v-for="m in o.materiales" :key="m.id" class="material-chip">
+                    {{ m.nombre }}<template v-if="m.cantidad != null"> · {{ m.cantidad }}<template v-if="m.unidad"> {{ m.unidad }}</template></template>
+                  </span>
+                </div>
+              </div>
+
+              <!-- ZONA 2: FASE ACTUAL EN LETRAS + CONTEO DE PRENDAS -->
+              <div class="wide-col-phase">
+                <div class="wide-phase-pill">
+                  <span class="wide-meta-lbl">Fase actual</span>
+                  <strong class="wide-phase-val">{{ textoFaseActual(o) }}</strong>
+                </div>
+                <div class="wide-units-box">
+                  <span class="wide-meta-lbl">Prendas realizadas</span>
+                  <span class="wide-units-val" :class="{ 'is-done': o.unidadesRealizadas >= o.cantidad }">
+                    {{ o.unidadesRealizadas }} <small>/ {{ o.cantidad }} uds.</small>
+                  </span>
+                </div>
+              </div>
+
+              <!-- ZONA 3: FECHA ESTIMADA Y ACCIÓN COMPROBANTE -->
+              <div class="wide-col-actions">
+                <div class="wide-delivery">
+                  <span class="wide-meta-lbl">Entrega estimada</span>
+                  <strong class="wide-delivery-date" :class="o.fechaClass">{{ o.fechaEntrega }}</strong>
+                </div>
+                <button
+                  class="btn-pdf"
+                  :class="{ 'btn-pdf-disabled': o.estado !== 'Completada' }"
+                  :disabled="o.estado !== 'Completada' || descargando[o.id]"
+                  :title="o.estado !== 'Completada' ? 'Disponible cuando la orden esté completada' : 'Ver comprobante de entrega'"
+                  @click="comprobanteSeleccionado = o.comprobante"
+                >
+                  <svg v-if="!descargando[o.id]" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                  </svg>
+                  <span v-else class="btn-pdf-spinner"></span>
+                  {{ descargando[o.id] ? 'Generando...' : 'Ver comprobante' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             VISTA 4: DETALLES (TABLA COLUMNADA ESTILO FINDER)
+             ═══════════════════════════════════════════════════════════ -->
+        <div v-else class="orders-mac-table-wrap">
+          <table class="orders-mac-table">
+            <thead>
+              <tr>
+                <th>Orden</th>
+                <th>Producto / Descripción</th>
+                <th>Fase actual</th>
+                <th>Estado</th>
+                <th>Prioridad</th>
+                <th>Progreso</th>
+                <th>Entrega</th>
+                <th class="th-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="o in pedidosFiltrados" :key="o.id">
+                <td><span class="order-num-pill">#{{ o.id }}</span></td>
+                <td>
+                  <div class="tbl-prod">{{ o.nombre }}</div>
+                  <div v-if="o.materiales.length" class="tbl-mats">
+                    {{ o.materiales.map(m => m.nombre).join(', ') }}
+                  </div>
+                </td>
+                <td class="tbl-phase">{{ textoFaseActual(o) }}</td>
+                <td><span class="badge" :class="o.badgeClass">{{ o.estado }}</span></td>
+                <td><span class="badge prio" :class="o.prioridadClass">{{ o.prioridad }}</span></td>
+                <td>
+                  <strong>{{ o.unidadesRealizadas }}</strong>
+                  <span class="tbl-muted"> / {{ o.cantidad }} uds.</span>
+                </td>
+                <td><span class="tbl-date" :class="o.fechaClass">{{ o.fechaEntrega }}</span></td>
+                <td class="th-right">
+                  <button
+                    class="btn-pdf btn-pdf--sm"
+                    :class="{ 'btn-pdf-disabled': o.estado !== 'Completada' }"
+                    :disabled="o.estado !== 'Completada' || descargando[o.id]"
+                    @click="comprobanteSeleccionado = o.comprobante"
+                  >
+                    Ver PDF
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
       </div>
 
     </main>
@@ -230,7 +472,7 @@ import PageHeader from '../../components/PageHeader.vue'
 import KpiCard from '../../components/KpiCard.vue'
 import EmptyState from '../../components/base/EmptyState.vue'
 import SkeletonCard from '../../components/base/SkeletonCard.vue'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { getComprobantesPorCliente } from '../../services/api'
 import { useToast } from '../../composables/useToast'
@@ -250,6 +492,61 @@ const cargando                = ref(false)
 const errorMsg                = ref('')
 const searchFocus             = ref(false)
 const descargando             = ref({})
+
+// ── Estado del selector estilo macOS "Forma de card" ──
+const vistaCard        = ref(localStorage.getItem('pedidos_vista_card') || 'detallada')
+const menuVistaAbierto = ref(false)
+const macMenuRef       = ref(null)
+
+const opcionesVista = [
+  {
+    id: 'detallada',
+    titulo: 'Tarjetas detalladas',
+    subtitulo: 'Vista completa con línea de fases',
+    svg: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3" width="15" height="6" rx="1.8"/><rect x="2.5" y="11" width="15" height="6" rx="1.8"/></svg>`
+  },
+  {
+    id: 'iconos',
+    titulo: 'Iconos medianos',
+    subtitulo: 'Cuadrícula con fase actual en texto',
+    svg: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.5"/></svg>`
+  },
+  {
+    id: 'lista',
+    titulo: 'Lista amplia',
+    subtitulo: 'Paneles horizontales de lado a lado',
+    svg: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="5.5" x2="17" y2="5.5" stroke-linecap="round"/><line x1="3" y1="10" x2="17" y2="10" stroke-linecap="round"/><line x1="3" y1="14.5" x2="17" y2="14.5" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 'detalles',
+    titulo: 'Detalles en tabla',
+    subtitulo: 'Columnas organizadas tipo Finder',
+    svg: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3" width="15" height="14" rx="2"/><line x1="2.5" y1="7.5" x2="17.5" y2="7.5"/><line x1="7.5" y1="7.5" x2="7.5" y2="17"/></svg>`
+  }
+]
+
+function seleccionarVista(id) {
+  vistaCard.value = id
+  localStorage.setItem('pedidos_vista_card', id)
+  menuVistaAbierto.value = false
+}
+
+function handleClickFuera(e) {
+  if (macMenuRef.value && !macMenuRef.value.contains(e.target)) {
+    menuVistaAbierto.value = false
+  }
+}
+
+function handleEsc(e) {
+  if (e.key === 'Escape') menuVistaAbierto.value = false
+}
+
+// Helper para mostrar la fase actual siempre en texto limpio
+function textoFaseActual(o) {
+  if (o.estado === 'Completada') return 'Entregado / Finalizada'
+  if (o.faseActual) return o.faseActual
+  return 'En producción'
+}
 
 const ICON_ALL   = 'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12'
 const ICON_PROC  = 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'
@@ -359,7 +656,6 @@ async function cargarOrdenes() {
       const cantidad   = o.Cantidad ?? 0
       const comp       = porOrden.get(String(o.Id_Orden))
 
-      // Prioriza lista completa de materiales de la orden; fallback al material principal
       let materiales = materialesPorOrden.get(String(o.Id_Orden)) || []
       if (!materiales.length && Array.isArray(o.Materiales) && o.Materiales.length) {
         materiales = o.Materiales.map(m => ({
@@ -423,12 +719,20 @@ async function cargarOrdenes() {
   }
 }
 
-onMounted(cargarOrdenes)
+onMounted(() => {
+  cargarOrdenes()
+  document.addEventListener('click', handleClickFuera)
+  document.addEventListener('keydown', handleEsc)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickFuera)
+  document.removeEventListener('keydown', handleEsc)
+})
 
 async function descargarPDF(orden) {
   if (orden.estado !== 'Completada' || descargando.value[orden.id]) return
   descargando.value[orden.id] = true
-  // Animación de impresora: la descarga ocurre cuando la hoja termina de salir
   const salida = impresion.iniciar({ tipo: 'comprobante', numero: orden.numero, detalle: orden.productos || orden.cliente })
   try {
     const doc = await generarComprobantePdf(orden)
@@ -474,14 +778,188 @@ const pedidosFiltrados = computed(() =>
 .search-box input::placeholder { color: var(--color-text-muted); }
 
 /* ── CONTENEDOR ÓRDENES ── */
-.orders-container { background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid var(--color-border); box-shadow: var(--shadow-xs); overflow: hidden; animation: tableIn var(--duration-slow) var(--ease-out) 120ms both; }
+.orders-container { background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid var(--color-border); box-shadow: var(--shadow-xs); overflow: visible; animation: tableIn var(--duration-slow) var(--ease-out) 120ms both; }
 @keyframes tableIn { from { opacity: 0; transform: translateY(var(--motion-shift-md)); } to { opacity: 1; transform: none; } }
-.table-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--th-border, #f1f5f9); background: var(--th-surface-2, #f9fafb); }
+.table-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--th-border, #f1f5f9); background: var(--th-surface-2, #f9fafb); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .table-header-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--th-text-2, #374151); }
 .table-header-left svg { color: var(--th-heading, #1f3a52); }
 .count-badge { background: var(--th-brand, #1f3a52); color: white; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; line-height: 1.6; }
 
-/* ── ORDER CARDS CON SOMBREADO POR ESTADO (estilo TareasAsignadas) ── */
+/* ═══════════════════════════════════════════════════════════════
+   BOTÓN DESPLEGABLE ESTILO APPLE / MACOS ("Forma de card")
+   ═══════════════════════════════════════════════════════════════ */
+.mac-view-dropdown {
+  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+
+.mac-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px 0 11px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+}
+
+.mac-trigger-btn:hover {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+}
+
+.mac-trigger-btn:active,
+.mac-trigger-btn.is-open {
+  border-color: rgba(0, 122, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+}
+
+.mac-ico {
+  width: 15px;
+  height: 15px;
+  color: #007aff;
+  flex-shrink: 0;
+}
+
+.mac-trigger-label {
+  white-space: nowrap;
+}
+
+.mac-chevrons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #007aff;
+  color: #ffffff;
+  margin-left: 2px;
+  transition: background 0.15s;
+}
+
+.mac-trigger-btn:hover .mac-chevrons {
+  background: #0066d6;
+}
+
+.mac-chevrons svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mac-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  width: 248px;
+  padding: 5px;
+  background: rgba(250, 250, 252, 0.88);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.mac-popover-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: #86868b;
+  padding: 4px 10px 5px;
+  letter-spacing: 0.01em;
+}
+
+.mac-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #1d1d1f;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.mac-option:hover {
+  background: #007aff;
+  color: #ffffff;
+}
+
+.mac-check {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #007aff;
+  flex-shrink: 0;
+}
+
+.mac-option:hover .mac-check,
+.mac-option:hover .mac-opt-icon,
+.mac-option:hover .mac-opt-sub {
+  color: #ffffff;
+}
+
+.mac-opt-icon {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #424245;
+  flex-shrink: 0;
+}
+
+.mac-opt-icon :deep(svg) {
+  width: 17px;
+  height: 17px;
+}
+
+.mac-opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mac-opt-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.mac-opt-sub {
+  font-size: 11px;
+  color: #86868b;
+  line-height: 1.25;
+  margin-top: 1px;
+}
+
+.mac-pop-enter-active { transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: top right; }
+.mac-pop-leave-active { transition: opacity 0.11s ease, transform 0.11s ease; transform-origin: top right; }
+.mac-pop-enter-from, .mac-pop-leave-to { opacity: 0; transform: scale(0.95) translateY(-4px); }
+
+/* ── VISTA 1: ORDER CARDS DETALLADAS ── */
 .orders-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: var(--space-3); padding: var(--space-4); align-items: start; }
 .orders-skeleton { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: var(--space-3); }
 .order-card {
@@ -497,10 +975,9 @@ const pedidosFiltrados = computed(() =>
 .order-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 @keyframes cardIn { from { opacity: 0; transform: translateY(var(--motion-shift-md)); } to { opacity: 1; transform: none; } }
 
-/* Degradado suave según el color de cada estado */
-.order-card.card-proceso    { background: linear-gradient(135deg, var(--th-info-soft, #eff6ff) 0%, var(--th-surface, #ffffff) 60%); border-color: var(--th-info-border, #bfdbfe); }
-.order-card.card-completada { background: linear-gradient(135deg, var(--th-success-soft, #f0fdf4) 0%, var(--th-surface, #ffffff) 60%); border-color: var(--th-success-border, #bbf7d0); }
-.order-card.card-retrasada  { background: linear-gradient(135deg, var(--th-danger-soft, #fef2f2) 0%, var(--th-surface, #ffffff) 60%); border-color: var(--th-danger-border, #fecaca); }
+.order-card.card-proceso, .compact-card.card-proceso, .wide-list-card.card-proceso       { background: linear-gradient(135deg, var(--th-info-soft, #eff6ff) 0%, var(--th-surface, #ffffff) 60%); border-color: var(--th-info-border, #bfdbfe); }
+.order-card.card-completada, .compact-card.card-completada, .wide-list-card.card-completada { background: linear-gradient(135deg, var(--th-success-soft, #f0fdf4) 0%, var(--th-surface, #ffffff) 60%); border-color: var(--th-success-border, #bbf7d0); }
+.order-card.card-retrasada, .compact-card.card-retrasada, .wide-list-card.card-retrasada   { background: linear-gradient(135deg, var(--th-danger-soft, #fef2f2) 0%, var(--th-surface, #ffffff) 60%); border-color: var(--th-danger-border, #fecaca); }
 
 .order-stripe { width: 5px; flex-shrink: 0; }
 .stripe-blue  { background: var(--th-info-solid, #2563eb); }
@@ -514,7 +991,7 @@ const pedidosFiltrados = computed(() =>
 .order-num-pill { font-size: 13px; font-weight: 700; color: var(--th-heading, #1f3a52); background: var(--th-surface-3, #f1f5f9); padding: 3px 10px; border-radius: 6px; font-family: 'Courier New', monospace; transition: background 0.15s, color 0.15s; }
 .order-card:hover .order-num-pill { background: var(--th-info-soft, #e0ecff); color: var(--th-link, #1d4ed8); }
 
-.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .badge-process { background: var(--th-info-soft, #dbeafe); color: var(--th-link, #1d4ed8); }
 .badge-done    { background: var(--th-success-soft, #dcfce7); color: var(--th-success, #15803d); }
 .badge-delayed { background: var(--th-danger-soft, #fee2e2); color: var(--th-danger, #b91c1c); }
@@ -525,14 +1002,12 @@ const pedidosFiltrados = computed(() =>
 .order-title { font-size: 17px; font-weight: 700; color: var(--th-text, #111827); margin-bottom: 4px; }
 .order-desc  { font-size: 14px; color: var(--th-text-muted, #6b7280); margin: 0; }
 
-/* Fecha estimada arriba a la derecha */
 .delivery-box { text-align: right; flex-shrink: 0; }
 .delivery-label { display: block; font-size: 11px; color: var(--color-text-muted); margin-bottom: 2px; }
 .delivery-date { font-size: 16px; font-weight: 800; color: var(--th-heading, #1f3a52); }
 .delivery-date.fecha-ok { color: var(--th-success, #15803d); }
 .delivery-date.fecha-late { color: var(--th-danger, #dc2626); }
 
-/* Metadatos y materiales */
 .order-meta { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 12px 32px; margin-bottom: 20px; }
 .meta-materiales { grid-column: 1 / -1; }
 .meta-label  { font-size: 12px; color: var(--color-text-muted); display: block; margin-bottom: 4px; }
@@ -549,7 +1024,6 @@ const pedidosFiltrados = computed(() =>
 .timeline { display: flex; list-style: none; margin: 0; padding: 0; min-width: min-content; }
 .step { position: relative; flex: 1 1 0; min-width: 96px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
 
-/* Línea conectora entre nodos */
 .step + .step::before {
   content: '';
   position: absolute;
@@ -619,6 +1093,7 @@ const pedidosFiltrados = computed(() =>
   font-size: 13px; font-weight: 600; cursor: pointer;
   transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
 }
+.btn-pdf--sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
 .btn-pdf:hover:not(:disabled) { background: #16283a; box-shadow: 0 4px 12px rgba(var(--th-brand-rgb, 31, 58, 82), 0.25); transform: translateY(-1px); }
 .btn-pdf:active:not(:disabled) { transform: translateY(0); }
 .btn-pdf-disabled, .btn-pdf:disabled {
@@ -630,6 +1105,345 @@ const pedidosFiltrados = computed(() =>
   border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   VISTA 2: ICONOS MEDIANOS (FASE ACTUAL SOLO EN LETRAS, SIN LÍNEA)
+   ═══════════════════════════════════════════════════════════════ */
+.orders-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 14px;
+  padding: 18px;
+}
+
+.compact-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  border: 1px solid var(--th-border, #e5e7eb);
+  border-radius: 14px;
+  background: var(--th-surface, #ffffff);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.compact-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.compact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.compact-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compact-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--th-text, #111827);
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-sub {
+  font-size: 12.5px;
+  color: var(--th-text-muted, #6b7280);
+  margin: 0 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Caja de fase actual en texto puro (sin barra ni línea) */
+.compact-phase-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  margin-bottom: 14px;
+}
+
+.compact-phase-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--th-text-muted, #64748b);
+}
+
+.compact-phase-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--th-heading, #1f3a52);
+  line-height: 1.3;
+}
+
+.compact-phase-units {
+  font-size: 12px;
+  color: var(--th-text-2, #475569);
+  margin-top: 2px;
+}
+
+.compact-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.compact-date {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--th-text-muted, #6b7280);
+}
+
+.compact-date strong {
+  font-size: 12.5px;
+  color: var(--th-heading, #1f3a52);
+}
+
+.compact-date strong.fecha-ok { color: var(--th-success, #15803d); }
+.compact-date strong.fecha-late { color: var(--th-danger, #dc2626); }
+
+/* ═══════════════════════════════════════════════════════════════
+   VISTA 3: LISTA AMPLIA (PANELES HORIZONTALES 2.5x MÁS ALTOS)
+   ═══════════════════════════════════════════════════════════════ */
+.orders-wide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.wide-list-card {
+  display: flex;
+  width: 100%;
+  min-height: 124px;
+  border-radius: 14px;
+  border: 1px solid var(--th-border, #e5e7eb);
+  background: var(--th-surface, #ffffff);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wide-list-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.wide-list-stripe {
+  width: 6px;
+  flex-shrink: 0;
+}
+
+.wide-list-content {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 1.8fr) minmax(220px, 1.2fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 22px;
+}
+
+/* Columna 1: Info general y materiales */
+.wide-col-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wide-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wide-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--th-text, #111827);
+  margin: 2px 0 0;
+  line-height: 1.3;
+}
+
+.wide-desc {
+  font-size: 13.5px;
+  color: var(--th-text-muted, #6b7280);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.wide-materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* Columna 2: Fase actual en letras + Prendas */
+.wide-col-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.wide-phase-pill,
+.wide-units-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wide-meta-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--th-text-muted, #64748b);
+}
+
+.wide-phase-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--th-heading, #1f3a52);
+}
+
+.wide-units-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--th-link, #1d4ed8);
+}
+
+.wide-units-val.is-done {
+  color: var(--th-success, #15803d);
+}
+
+.wide-units-val small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--th-text-muted, #64748b);
+}
+
+/* Columna 3: Entrega estimada + Botón */
+.wide-col-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: right;
+}
+
+.wide-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wide-delivery-date {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--th-heading, #1f3a52);
+  white-space: nowrap;
+}
+
+.wide-delivery-date.fecha-ok { color: var(--th-success, #15803d); }
+.wide-delivery-date.fecha-late { color: var(--th-danger, #dc2626); }
+
+/* ═══════════════════════════════════════════════════════════════
+   VISTA 4: DETALLES EN TABLA (ESTILO FINDER)
+   ═══════════════════════════════════════════════════════════════ */
+.orders-mac-table-wrap {
+  overflow-x: auto;
+}
+
+.orders-mac-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.orders-mac-table th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--th-text-muted, #6b7280);
+  background: var(--th-surface-2, #f9fafb);
+  border-bottom: 1px solid var(--th-border, #e5e7eb);
+  white-space: nowrap;
+}
+
+.orders-mac-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--th-border, #f1f5f9);
+  vertical-align: middle;
+}
+
+.orders-mac-table tbody tr:hover {
+  background: rgba(0, 122, 255, 0.06);
+}
+
+.orders-mac-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.th-right {
+  text-align: right !important;
+}
+
+.tbl-prod {
+  font-weight: 600;
+  color: var(--th-text, #111827);
+}
+
+.tbl-mats {
+  font-size: 12px;
+  color: var(--th-text-muted, #6b7280);
+  margin-top: 2px;
+}
+
+.tbl-phase {
+  font-weight: 600;
+  color: var(--th-heading, #1f3a52);
+}
+
+.tbl-muted {
+  color: var(--th-text-muted, #6b7280);
+  font-size: 12.5px;
+}
+
+.tbl-date {
+  font-weight: 700;
+  color: var(--th-heading, #1f3a52);
+  white-space: nowrap;
+}
+
+.tbl-date.fecha-ok { color: var(--th-success, #15803d); }
+.tbl-date.fecha-late { color: var(--th-danger, #dc2626); }
+
 /* ── ESTADOS VACÍOS / CARGA ── */
 @keyframes spin { to { transform: rotate(360deg); } }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 60px 24px; color: var(--color-text-muted); font-size: 14px; }
@@ -640,7 +1454,11 @@ const pedidosFiltrados = computed(() =>
 .row-leave-active { transition: opacity var(--duration-fast) var(--ease-in); animation: none; }
 .row-enter-from, .row-leave-to { opacity: 0; transform: translateY(8px); }
 
-@media (max-width: 1100px) { .orders-list, .orders-skeleton { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) {
+  .orders-list, .orders-skeleton { grid-template-columns: 1fr; }
+  .wide-list-content { grid-template-columns: 1fr; gap: 14px; }
+  .wide-col-actions { flex-direction: row; align-items: center; text-align: left; }
+}
 @media (max-width: 800px)  {
   .main { padding: 20px 16px; }
   .order-top-row { flex-direction: column; }
