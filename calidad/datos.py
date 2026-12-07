@@ -19,7 +19,7 @@ CARACT = [
 M = [
  # ---------- Adecuación funcional
  ('M01','AF','Completitud funcional','Requisitos funcionales con prueba automatizada','RF con al menos un caso Jest / RF especificados','≥ 80 %','61 / 75 = 81,3 %','Cumple','Pruebas Jest (BACKEND/__tests__, FRONTEND/tests); Especificación 02.2','—'),
- ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','387 / 387 = 100 %','Cumple','Ejecución del 6/12/2026 después de corregir D1 y D2','—'),
+ ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','397 / 397 = 100 %','Cumple','Ejecución del 7/12/2026 (234 backend y 163 frontend)','—'),
  ('M02b','AF','Corrección funcional','Pantallas que cargan sin errores del API','Pantallas sin respuestas 4xx o 5xx al cargar / pantallas con rol','100 %','15 / 15 = 100 % (antes 14 / 15: Pedidos y Entregas recibía 404; defecto D2 corregido)','Cumple','Medición en Chrome con sesión de cada rol (Anexo C)','—'),
  ('M03','AF','Corrección funcional','Suite heredada de pruebas de aislamiento','Casos aprobados / casos ejecutados (node:test, BACKEND/test)','100 %','69 / 81 = 85,2 %','Parcial','Ejecución de node --test test/*.test.js el 6/12/2026','RNF-008'),
  ('M04','AF','Pertinencia funcional','Casos de prueba de aceptación aprobados','Casos aprobados / casos diseñados (QA manual)','100 %','43 / 43 = 100 %','Cumple','Informe QA Texticode, partes 1 a 4','—'),
@@ -35,14 +35,14 @@ M = [
  ('M11','CO','Coexistencia','Navegadores probados','Pantallas que cargan sin errores de JavaScript en cada navegador del RNF','Chrome, Edge, Firefox y Android','Chrome 158 de escritorio y Chrome con perfil Android: 15 / 15 pantallas sin errores de JavaScript; Edge, Firefox y un Android real sin probar','Parcial','Medición en Chrome (Anexo C)','RNF-016'),
  # ---------- Interacción
  ('M12','IN','Inclusividad','Puntaje de accesibilidad de Lighthouse','Lighthouse, perfil móvil','≥ 90','Inicio de sesión 100; página de inicio 93','Cumple','Lighthouse 12.8','—'),
- ('M13','IN','Inclusividad','Bugs de accesibilidad en plantillas','Bugs de SonarQube en reglas Web (ARIA, listas, etiquetas)','0','7 bugs','No cumple','SonarQube 10.7, análisis del 6/12/2026','—'),
+ ('M13','IN','Inclusividad','Bugs de accesibilidad en plantillas','Bugs de SonarQube en reglas Web (ARIA, listas, etiquetas)','0','0 bugs (antes 7; corregidos el 7/12/2026)','Cumple','SonarQube 10.7, análisis del 7/12/2026','—'),
  ('M14','IN','Protección contra errores del usuario','Acciones destructivas con confirmación y validación','Pruebas de confirmación y validación aprobadas','100 %','Eliminar, desactivar y cerrar sesión piden confirmación; formularios validan en cliente y servidor','Cumple','Pruebas RF-007, RF-011, RF-021, RF-026, RF-008, RF-019','RNF-005'),
  ('M15','IN','Asistencia al usuario','Documentación de uso por rol','Roles con guía en el manual / roles del sistema','100 %','4 / 4 roles (manual ISO/IEC/IEEE 26514, 31 capturas)','Cumple','Manual de Usuario v1.0','—'),
  ('M16','IN','Operabilidad','Pantallas sin desplazamiento horizontal a 360 px','scrollWidth ≤ 360 px en Chrome con pantalla de 360 × 740','100 % de las pantallas','15 / 15 pantallas (2 públicas y 13 internas de los 4 roles) sin desplazamiento horizontal','Cumple','Medición con Chrome sin interfaz el 6/12/2026 (Anexo C)','RNF-014'),
  ('M17x','IN','Operabilidad','Pantallas de cada rol a un clic del menú lateral','Pantallas con rol en el enrutador que aparecen en el menú lateral / pantallas con rol','100 % (máximo 3 clics)','13 / 13 pantallas a 1 clic; las acciones internas (crear, editar) quedan a 2 clics','Cumple','Inspección de router/index.js y AppSidebar.vue','RNF-015'),
  ('M17','IN','Autodescriptividad','Interfaz y mensajes en español','Revisión de vistas y mensajes de error','100 %','Interfaz y mensajes de error en español','Cumple','Inspección de FRONTEND/src/views y respuestas del API','RNF-013'),
  # ---------- Fiabilidad
- ('M18','FI','Ausencia de fallos','Calificación de confiabilidad de SonarQube','Escala A a E según el bug más grave','A o B','C (7 bugs, todos en el frontend; backend A)','No cumple','SonarQube 10.7','—'),
+ ('M18','FI','Ausencia de fallos','Calificación de confiabilidad de SonarQube','Escala A a E según el bug más grave','A o B','A (0 bugs; antes C con 7 bugs)','Cumple','SonarQube 10.7, análisis del 7/12/2026','—'),
  ('M19','FI','Disponibilidad','Disponibilidad mensual del servicio','Tiempo en servicio / tiempo total, monitoreando /health','≥ 99 %','Sin monitoreo; el backend corre en el plan gratuito de Render, que se suspende por inactividad','Sin evidencia','—','RNF-019'),
  ('M20','FI','Tolerancia a fallos','Operaciones de inventario atómicas','Rutas con BEGIN/COMMIT/ROLLBACK y pruebas de stock sin descuento parcial','100 %','Transacciones en materiales.js, orden_material.js, orden_operario.js y usuarios.js; pruebas RF-031 aprobadas','Cumple','Revisión de código y pruebas Jest','RNF-020'),
  ('M21','FI','Recuperabilidad','Respaldo y restauración probados','Plan aprobado y evidencia de copia y restauración','Plan + evidencias','Plan v1.1 con RPO 24 h, RTO 4 h y scripts; copia y restauración ensayadas en la base de prueba con conteos idénticos; faltan las evidencias sobre la base de producción','Parcial','Plan de Respaldo y Recuperación v1.1; prueba de pg_dump y pg_restore del 6/12/2026 (Anexo C)','RNF-018'),
@@ -61,9 +61,9 @@ M = [
  ('M33','SE','Confidencialidad','Cumplimiento de la Ley 1581 de 2012','Política de tratamiento publicada y datos restringidos por rol','Publicada','privacidad.html y terminos.html publicados; contacto solo para roles autorizados','Cumple','FRONTEND/public; pruebas RF-005','RNF-022'),
  # ---------- Mantenibilidad
  ('M34','MA','Analizabilidad','Índice de deuda técnica','Deuda / costo estimado de desarrollo (SonarQube)','≤ 5 % (calificación A)','0,1 % (A)','Cumple','SonarQube 10.7','—'),
- ('M35','MA','Modificabilidad','Líneas duplicadas','Líneas duplicadas / líneas totales','≤ 3 %','1,8 %','Cumple','SonarQube 10.7','—'),
- ('M36','MA','Modificabilidad','Funciones demasiado complejas','Funciones con complejidad cognitiva > 15 / funciones','≤ 5 %','18 / 1.185 = 1,5 %','Cumple','SonarQube 10.7 (regla S3776)','—'),
- ('M37','MA','Capacidad de prueba','Cobertura de código','Cobertura combinada de líneas y ramas','≥ 80 %','53,9 %','No cumple','SonarQube 10.7 con LCOV de Jest','RNF-017'),
+ ('M35','MA','Modificabilidad','Líneas duplicadas','Líneas duplicadas / líneas totales','≤ 3 %','1,6 %','Cumple','SonarQube 10.7','—'),
+ ('M36','MA','Modificabilidad','Funciones demasiado complejas','Funciones con complejidad cognitiva > 15 / funciones','≤ 5 %','18 / 1.193 = 1,5 %','Cumple','SonarQube 10.7 (regla S3776)','—'),
+ ('M37','MA','Capacidad de prueba','Cobertura de código','Cobertura combinada de líneas y ramas','≥ 80 %','55,3 % (código nuevo: 100 %)','No cumple','SonarQube 10.7 con LCOV de Jest','RNF-017'),
  ('M38','MA','Modularidad','Separación por capas','Revisión de la estructura del código','Capas separadas','Rutas, middleware y servicios en el backend; vistas, componentes, servicios y almacenes en el frontend','Cumple','Inspección del repositorio','—'),
  ('M39','MA','Modificabilidad','Cambios integrados por pull request','Fusiones a main mediante PR','100 %','PR #152 como último cambio; 258 fusiones en el historial','Cumple','Historial de GitHub','RNF-017'),
  # ---------- Flexibilidad
