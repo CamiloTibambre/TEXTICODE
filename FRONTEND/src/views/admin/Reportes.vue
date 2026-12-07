@@ -753,7 +753,13 @@ async function exportarExcel(r) {
 
     // Ancho columnas
     const colWidthMap = { descripcion:42,cliente:28,correo:36,material:30,orden:10,prioridad:14,fecha_limite:16,estado:18,stock_actual:14,stock_minimo:14,categoria:20,telefono:18 }
-    const colsXml = headers.map((h,i) => `<col min="${i+1}" max="${i+1}" width="${colWidthMap[h]||20}" customWidth="1"/>`).join('')
+    // El ancho se ajusta al texto más largo de cada columna para que Excel no
+    // corte valores como "Camisas Negras y Blancas" (mínimo el del mapa o 12).
+    const anchoColumna = (h) => {
+      const largo = Math.max(String(h).length, ...rows.map(f => String(f[h] ?? '').length))
+      return Math.min(Math.max(colWidthMap[h] || 12, largo + 4), 60)
+    }
+    const colsXml = headers.map((h,i) => `<col min="${i+1}" max="${i+1}" width="${anchoColumna(h)}" customWidth="1"/>`).join('')
 
     let xmlRows = ''
     const nCols = headers.length

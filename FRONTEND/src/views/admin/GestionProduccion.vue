@@ -1002,7 +1002,7 @@ async function solicitarEliminar(o) {
 .card-eliminando { opacity: 0.35; pointer-events: none; }
 
 .orden-card-top { display: flex; align-items: center; gap: 6px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--color-border); }
-.order-num-pill { font-size: 12px; font-weight: 700; color: var(--th-heading, #1f3a52); background: var(--th-surface-3, #f1f5f9); padding: 3px 10px; border-radius: 6px; font-family: 'Courier New', monospace; }
+.order-num-pill { font-size: 12px; font-weight: 700; color: var(--th-heading, #1f3a52); background: var(--th-surface-3, #f1f5f9); padding: 3px 10px; border-radius: 6px; font-family: 'Courier New', monospace; white-space: nowrap; flex-shrink: 0; }
 .badge-prioridad { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .prio-alta  { background: var(--th-warning-soft, #fef9c3); color: var(--th-warning, #92400e); }
 .prio-media { background: var(--th-warning-soft, #fef9c3); color: var(--th-warning, #92400e); }

@@ -189,7 +189,7 @@
                     <span class="meta-label">Materiales</span>
                     <div class="materials-list">
                       <span v-for="m in o.materiales" :key="m.id" class="material-chip">
-                        {{ m.nombre }}<template v-if="m.cantidad != null"> · {{ m.cantidad }}<template v-if="m.unidad"> {{ m.unidad }}</template></template>
+                        {{ m.nombre }}<template v-if="m.cantidad != null"> · {{ m.cantidad }}{{ m.unidad ? ' ' + m.unidad : '' }}</template>
                       </span>
                       <span v-if="!o.materiales.length" class="meta-value">—</span>
                     </div>
@@ -360,7 +360,7 @@
                 <p v-if="o.descripcion" class="wide-desc">{{ o.descripcion }}</p>
                 <div v-if="o.materiales.length" class="wide-materials">
                   <span v-for="m in o.materiales" :key="m.id" class="material-chip">
-                    {{ m.nombre }}<template v-if="m.cantidad != null"> · {{ m.cantidad }}<template v-if="m.unidad"> {{ m.unidad }}</template></template>
+                    {{ m.nombre }}<template v-if="m.cantidad != null"> · {{ m.cantidad }}{{ m.unidad ? ' ' + m.unidad : '' }}</template>
                   </span>
                 </div>
               </div>
@@ -1466,5 +1466,11 @@ const pedidosFiltrados = computed(() =>
   .order-meta { grid-template-columns: 1fr 1fr; }
   .search-box { width: 100%; }
   .order-body { padding: 18px 16px; }
+}
+/* En celular la línea de tiempo cabe sin desplazarse con 3 o 4 pasos */
+@media (max-width: 480px) {
+  .step { min-width: 68px; }
+  .step-name { font-size: 12px; padding: 0 2px; }
+  .step-sub { font-size: 10.5px; }
 }
 </style>
