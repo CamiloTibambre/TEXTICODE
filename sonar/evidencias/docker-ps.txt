@@ -1,0 +1,2 @@
+﻿NAMES       IMAGE                        STATUS              PORTS
+sonarqube   sonarqube:10.7.0-community   Up About a minute   0.0.0.0:9000->9000/tcp, [::]:9000->9000/tcp

@@ -8,6 +8,7 @@
     "dev": "node --watch index.js",
     "start": "node index.js",
     "test": "node --test",
+    "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage",
     "test:jest": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
     "test:jest:aws": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --config jest.aws.config.js"
   },
