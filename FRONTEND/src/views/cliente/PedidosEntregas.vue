@@ -1467,10 +1467,12 @@ const pedidosFiltrados = computed(() =>
   .search-box { width: 100%; }
   .order-body { padding: 18px 16px; }
 }
-/* En celular la línea de tiempo cabe sin desplazarse con 3 o 4 pasos */
+/* En celular la línea de tiempo cabe sin desplazarse: los pasos se reparten
+   el ancho y los nombres largos pasan a una segunda línea */
 @media (max-width: 480px) {
-  .step { min-width: 68px; }
-  .step-name { font-size: 12px; padding: 0 2px; }
-  .step-sub { font-size: 10.5px; }
+  .timeline { min-width: 0; }
+  .step { min-width: 0; }
+  .step-name { font-size: 11.5px; padding: 0 1px; overflow-wrap: anywhere; }
+  .step-sub { font-size: 10px; }
 }
 </style>
