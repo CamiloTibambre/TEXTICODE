@@ -1472,7 +1472,7 @@ const pedidosFiltrados = computed(() =>
 @media (max-width: 480px) {
   .timeline { min-width: 0; }
   .step { min-width: 0; }
-  .step-name { font-size: 11.5px; padding: 0 1px; overflow-wrap: anywhere; }
-  .step-sub { font-size: 10px; }
+  .step-name { font-size: min(11px, 2.8vw); padding: 0 1px; overflow-wrap: anywhere; word-break: break-word; }
+  .step-sub { font-size: min(10px, 2.7vw); }
 }
 </style>
