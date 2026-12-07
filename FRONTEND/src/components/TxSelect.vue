@@ -93,6 +93,7 @@
             v-for="(opt, i) in filteredOptions"
             :key="opt.value"
             role="option"
+            :aria-selected="opt.value === modelValue"
             class="tx-option"
             :class="{
               'tx-option-selected': opt.value === modelValue,

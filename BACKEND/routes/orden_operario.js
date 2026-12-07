@@ -5,6 +5,24 @@ import { hasRole, requireRoles, requireSelfParamOrRoles } from '../middleware/ro
 
 const router = Router()
 
+// Fases con el nombre del operario responsable (solo operarios de la misma empresa).
+const SELECT_FASES_CON_OPERARIO = `
+  SELECT oo.*, u."Nombre_Completo" AS "Nombre_Operario"
+  FROM orden_operario oo
+  INNER JOIN usuario u ON oo."Id_Operario" = u."Id_Usuario"
+  INNER JOIN usuario_empresa ue ON ue."Id_Usuario" = u."Id_Usuario" AND ue."Id_Empresa" = oo."Id_Empresa"`
+
+// Ejecuta una consulta de solo lectura y responde sus filas (o 500 si falla).
+async function responderFilas(res, sql, params) {
+  try {
+    const { rows } = await pool.query(sql, params)
+    res.json(rows)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Error interno del servidor.' })
+  }
+}
+
 function emitirFaseActualizada(empresaId, datos) {
   if (process.env.NODE_ENV === 'test') return
   import('../services/realtime.js')
@@ -171,23 +189,58 @@ router.post('/', requireRoles('admin'), async (req, res) => {
   }
 })
 
-// GET fases de una orden, ordenadas por Numero_Fase
-router.get('/orden/:idOrden', requireRoles('admin'), async (req, res) => {
+// GET fases de todas las órdenes de la empresa (pantalla de Producción).
+// Una sola consulta en lugar de una petición por orden (defecto D1 del modelo de calidad).
+router.get('/', requireRoles('admin'), (req, res) => responderFilas(res, `${SELECT_FASES_CON_OPERARIO}
+  WHERE oo."Id_Empresa" = $1
+  ORDER BY oo."Id_Orden" ASC, oo."Numero_Fase" ASC, oo."Id_Orden_Operario" ASC`, [req.auth.empresaId]))
+
+// GET avance por fases y materiales de los pedidos de un cliente (Pedidos y Entregas, RF-068).
+// Solo el propio cliente o un administrador; siempre dentro de la empresa de la sesión.
+// Las fases compartidas se agrupan: cuántos operarios tiene la fase, cuántos la completaron
+// y cuántas prendas lleva en total (defecto D2 del modelo de calidad).
+router.get('/cliente/:idCliente', requireSelfParamOrRoles('idCliente', 'admin'), async (req, res) => {
   try {
-    const { rows } = await pool.query(`
-      SELECT oo.*, u."Nombre_Completo" AS "Nombre_Operario"
-      FROM orden_operario oo
-      INNER JOIN usuario u ON oo."Id_Operario" = u."Id_Usuario"
-      INNER JOIN usuario_empresa ue ON ue."Id_Usuario" = u."Id_Usuario" AND ue."Id_Empresa" = oo."Id_Empresa"
-      WHERE oo."Id_Orden" = $1 AND oo."Id_Empresa" = $2
-      ORDER BY oo."Numero_Fase" ASC, oo."Id_Orden_Operario" ASC
-    `, [req.params.idOrden, req.auth.empresaId])
-    res.json(rows)
+    const params = [req.params.idCliente, req.auth.empresaId]
+    const [fases, materiales] = await Promise.all([
+      pool.query(`
+        SELECT oo."Id_Orden", oo."Numero_Fase",
+               MAX(oo."Descripcion_Fase") AS "Descripcion_Fase",
+               COUNT(*)::int AS "Operarios",
+               COUNT(*) FILTER (WHERE oo."Estado_Fase" = 'Completada')::int AS "Completados",
+               COALESCE(SUM(oo."Cantidad_Realizada"), 0)::int AS "Hecho",
+               CASE WHEN COUNT(*) FILTER (WHERE oo."Estado_Fase" <> 'Completada') = 0
+                    THEN 'Completada' ELSE 'En Proceso' END AS "Estado_Fase",
+               MAX(oo."Fecha_Completada") AS "Fecha_Completada"
+        FROM orden_operario oo
+        INNER JOIN orden_produccion op
+          ON op."Id_Orden" = oo."Id_Orden" AND op."Id_Empresa" = oo."Id_Empresa"
+        WHERE op."Id_Cliente" = $1 AND oo."Id_Empresa" = $2
+        GROUP BY oo."Id_Orden", oo."Numero_Fase"
+        ORDER BY oo."Id_Orden" ASC, oo."Numero_Fase" ASC
+      `, params),
+      pool.query(`
+        SELECT om."Id_Orden", m."Id_Material", m."Nombre_Material", om."Cantidad_Usada", m."Unidad"
+        FROM orden_material om
+        INNER JOIN orden_produccion op
+          ON op."Id_Orden" = om."Id_Orden" AND op."Id_Empresa" = om."Id_Empresa"
+        INNER JOIN material m
+          ON m."Id_Material" = om."Id_Producto" AND m."Id_Empresa" = om."Id_Empresa"
+        WHERE op."Id_Cliente" = $1 AND om."Id_Empresa" = $2
+        ORDER BY om."Id_Orden" ASC, m."Nombre_Material" ASC
+      `, params),
+    ])
+    res.json({ fases: fases.rows, materiales: materiales.rows })
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Error interno del servidor.' })
   }
 })
+
+// GET fases de una orden, ordenadas por Numero_Fase
+router.get('/orden/:idOrden', requireRoles('admin'), (req, res) => responderFilas(res, `${SELECT_FASES_CON_OPERARIO}
+  WHERE oo."Id_Orden" = $1 AND oo."Id_Empresa" = $2
+  ORDER BY oo."Numero_Fase" ASC, oo."Id_Orden_Operario" ASC`, [req.params.idOrden, req.auth.empresaId]))
 
 // GET fases asignadas a un operario en todas las ordenes
 router.get('/operario/:idOperario', requireSelfParamOrRoles('idOperario', 'admin'), async (req, res) => {

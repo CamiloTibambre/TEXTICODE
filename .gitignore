@@ -23,3 +23,11 @@ DATABASE/docker/*.sql
 # Estado local de Netlify
 .netlify/
 
+# SonarQube y cobertura de Jest
+coverage/
+.scannerwork/
+sonar/cobertura/
+sonar/evidencias/lcov-report-*/
+sonar/evidencias/perfil-captura/
+sonar/evidencias/jest-*.json
+sonar/evidencias/sonarqube-error.txt

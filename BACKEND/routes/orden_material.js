@@ -5,23 +5,34 @@ const router = Router()
 
 // La empresa operativa proviene de req.auth; body, query y params no pueden sustituirla.
 
-// GET todos los materiales de una orden
-router.get('/orden/:idOrden', async (req, res) => {
+// Materiales de orden con su nombre y unidad (solo materiales de la misma empresa).
+const SELECT_MATERIALES_DE_ORDEN = `
+  SELECT om.*, m."Nombre_Material", m."Unidad"
+  FROM orden_material om
+  INNER JOIN material m
+    ON om."Id_Producto" = m."Id_Material"
+   AND m."Id_Empresa" = om."Id_Empresa"`
+
+// Ejecuta una consulta de solo lectura y responde sus filas (o 500 si falla).
+async function responderFilas(res, sql, params) {
   try {
-    const { rows } = await pool.query(`
-      SELECT om.*, m."Nombre_Material", m."Unidad"
-      FROM orden_material om
-      INNER JOIN material m
-        ON om."Id_Producto" = m."Id_Material"
-       AND m."Id_Empresa" = om."Id_Empresa"
-      WHERE om."Id_Orden" = $1 AND om."Id_Empresa" = $2
-    `, [req.params.idOrden, req.auth.empresaId])
+    const { rows } = await pool.query(sql, params)
     res.json(rows)
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Error interno del servidor.' })
   }
-})
+}
+
+// GET materiales de todas las órdenes de la empresa (pantalla de Producción).
+// Una sola consulta en lugar de una petición por orden (defecto D1 del modelo de calidad).
+router.get('/', (req, res) => responderFilas(res, `${SELECT_MATERIALES_DE_ORDEN}
+  WHERE om."Id_Empresa" = $1
+  ORDER BY om."Id_Orden" ASC`, [req.auth.empresaId]))
+
+// GET todos los materiales de una orden
+router.get('/orden/:idOrden', (req, res) => responderFilas(res, `${SELECT_MATERIALES_DE_ORDEN}
+  WHERE om."Id_Orden" = $1 AND om."Id_Empresa" = $2`, [req.params.idOrden, req.auth.empresaId]))
 
 // POST agregar material a una orden.
 // Descuenta el stock automáticamente y registra el movimiento — mismo

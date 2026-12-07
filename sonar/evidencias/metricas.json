@@ -1,0 +1,702 @@
+﻿{
+    "fecha":  "2026-12-07 09:19:16",
+    "version":  "10.7.0.96327",
+    "rama":  "kvnwagner_rama",
+    "commit":  "923d7e6",
+    "proyecto":  {
+                     "component":  {
+                                       "key":  "texticode",
+                                       "name":  "Texticode",
+                                       "qualifier":  "TRK",
+                                       "measures":  [
+                                                        {
+                                                            "metric":  "sqale_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "lines_to_cover",
+                                                            "value":  "4829"
+                                                        },
+                                                        {
+                                                            "metric":  "complexity",
+                                                            "value":  "3203"
+                                                        },
+                                                        {
+                                                            "metric":  "reliability_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "files",
+                                                            "value":  "92"
+                                                        },
+                                                        {
+                                                            "metric":  "bugs",
+                                                            "value":  "0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "branch_coverage",
+                                                            "value":  "46.4",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "alert_status",
+                                                            "value":  "OK"
+                                                        },
+                                                        {
+                                                            "metric":  "security_hotspots",
+                                                            "value":  "18",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "cognitive_complexity",
+                                                            "value":  "2464",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "duplicated_blocks",
+                                                            "value":  "20",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "uncovered_lines",
+                                                            "value":  "1877",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "functions",
+                                                            "value":  "1193"
+                                                        },
+                                                        {
+                                                            "metric":  "code_smells",
+                                                            "value":  "133",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "ncloc",
+                                                            "value":  "23606"
+                                                        },
+                                                        {
+                                                            "metric":  "sqale_debt_ratio",
+                                                            "value":  "0.1",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "security_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "coverage",
+                                                            "value":  "55.3",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "vulnerabilities",
+                                                            "value":  "0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "sqale_index",
+                                                            "value":  "724",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "security_review_rating",
+                                                            "value":  "5.0",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "line_coverage",
+                                                            "value":  "61.1",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "duplicated_lines_density",
+                                                            "value":  "1.6",
+                                                            "bestValue":  false
+                                                        }
+                                                    ]
+                                   }
+                 },
+    "backend":  {
+                    "component":  {
+                                      "key":  "texticode:BACKEND",
+                                      "name":  "BACKEND",
+                                      "qualifier":  "DIR",
+                                      "path":  "BACKEND",
+                                      "measures":  [
+                                                       {
+                                                           "metric":  "duplicated_lines_density",
+                                                           "value":  "4.5",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "security_hotspots",
+                                                           "value":  "7",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "branch_coverage",
+                                                           "value":  "49.4",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "coverage",
+                                                           "value":  "54.6",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "code_smells",
+                                                           "value":  "44",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "bugs",
+                                                           "value":  "0",
+                                                           "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "sqale_debt_ratio",
+                                                           "value":  "0.2",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "line_coverage",
+                                                           "value":  "58.1",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "lines_to_cover",
+                                                           "value":  "2691"
+                                                       },
+                                                       {
+                                                           "metric":  "functions",
+                                                           "value":  "321"
+                                                       },
+                                                       {
+                                                           "metric":  "files",
+                                                           "value":  "32"
+                                                       },
+                                                       {
+                                                           "metric":  "ncloc",
+                                                           "value":  "6126"
+                                                       },
+                                                       {
+                                                           "metric":  "reliability_rating",
+                                                           "value":  "1.0",
+                                                           "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "duplicated_blocks",
+                                                           "value":  "16",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "security_review_rating",
+                                                           "value":  "5.0",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "sqale_index",
+                                                           "value":  "276",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "uncovered_lines",
+                                                           "value":  "1127",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "cognitive_complexity",
+                                                           "value":  "1153",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "complexity",
+                                                           "value":  "1258"
+                                                       },
+                                                       {
+                                                           "metric":  "sqale_rating",
+                                                           "value":  "1.0",
+                                                           "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "vulnerabilities",
+                                                           "value":  "0",
+                                                           "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "security_rating",
+                                                           "value":  "1.0",
+                                                           "bestValue":  true
+                                                       }
+                                                   ]
+                                  }
+                },
+    "frontend":  {
+                     "component":  {
+                                       "key":  "texticode:FRONTEND/src",
+                                       "name":  "src",
+                                       "qualifier":  "DIR",
+                                       "path":  "FRONTEND/src",
+                                       "measures":  [
+                                                        {
+                                                            "metric":  "bugs",
+                                                            "value":  "0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "security_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "complexity",
+                                                            "value":  "1945"
+                                                        },
+                                                        {
+                                                            "metric":  "branch_coverage",
+                                                            "value":  "42.4",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "cognitive_complexity",
+                                                            "value":  "1311",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "coverage",
+                                                            "value":  "56.2",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "security_hotspots",
+                                                            "value":  "11",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "line_coverage",
+                                                            "value":  "64.9",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "ncloc",
+                                                            "value":  "17480"
+                                                        },
+                                                        {
+                                                            "metric":  "duplicated_lines_density",
+                                                            "value":  "0.6",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "files",
+                                                            "value":  "60"
+                                                        },
+                                                        {
+                                                            "metric":  "duplicated_blocks",
+                                                            "value":  "4",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "uncovered_lines",
+                                                            "value":  "750",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "vulnerabilities",
+                                                            "value":  "0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "sqale_index",
+                                                            "value":  "448",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "reliability_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "security_review_rating",
+                                                            "value":  "5.0",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "sqale_debt_ratio",
+                                                            "value":  "0.1",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "sqale_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "lines_to_cover",
+                                                            "value":  "2138"
+                                                        },
+                                                        {
+                                                            "metric":  "functions",
+                                                            "value":  "872"
+                                                        },
+                                                        {
+                                                            "metric":  "code_smells",
+                                                            "value":  "89",
+                                                            "bestValue":  false
+                                                        }
+                                                    ]
+                                   }
+                 },
+    "qualitygate":  {
+                        "projectStatus":  {
+                                              "status":  "OK",
+                                              "conditions":  [
+                                                                 {
+                                                                     "status":  "OK",
+                                                                     "metricKey":  "new_coverage",
+                                                                     "comparator":  "LT",
+                                                                     "errorThreshold":  "80",
+                                                                     "actualValue":  "100.0"
+                                                                 },
+                                                                 {
+                                                                     "status":  "OK",
+                                                                     "metricKey":  "new_duplicated_lines_density",
+                                                                     "comparator":  "GT",
+                                                                     "errorThreshold":  "3",
+                                                                     "actualValue":  "0.0"
+                                                                 },
+                                                                 {
+                                                                     "status":  "OK",
+                                                                     "metricKey":  "new_violations",
+                                                                     "comparator":  "GT",
+                                                                     "errorThreshold":  "0",
+                                                                     "actualValue":  "0"
+                                                                 }
+                                                             ],
+                                              "ignoredConditions":  false,
+                                              "period":  {
+                                                             "mode":  "PREVIOUS_VERSION",
+                                                             "date":  "2026-12-07T02:27:04+0000"
+                                                         },
+                                              "caycStatus":  "compliant"
+                                          }
+                    },
+    "issues":  {
+                   "total":  133,
+                   "p":  1,
+                   "ps":  1,
+                   "paging":  {
+                                  "pageIndex":  1,
+                                  "pageSize":  1,
+                                  "total":  133
+                              },
+                   "effortTotal":  724,
+                   "issues":  [
+                                  {
+                                      "key":  "3c05cdcd-553b-47cb-8658-f07f607e8610",
+                                      "rule":  "Web:S6819",
+                                      "severity":  "MAJOR",
+                                      "component":  "texticode:FRONTEND/src/views/cliente/PedidosEntregas.vue",
+                                      "project":  "texticode",
+                                      "line":  116,
+                                      "hash":  "941c8dcde9e48a9bd98ce334256d2cf9",
+                                      "textRange":  {
+                                                        "startLine":  116,
+                                                        "endLine":  116,
+                                                        "startOffset":  14,
+                                                        "endOffset":  117
+                                                    },
+                                      "flows":  [
+
+                                                ],
+                                      "status":  "OPEN",
+                                      "message":  "Use \u003cdatalist\u003e or \u003cselect\u003e instead of the listbox role to ensure accessibility across all devices.",
+                                      "effort":  "5min",
+                                      "debt":  "5min",
+                                      "author":  "respaldoc998@gmail.com",
+                                      "tags":  [
+                                                   "accessibility"
+                                               ],
+                                      "creationDate":  "2026-12-04T12:09:31+0000",
+                                      "updateDate":  "2026-12-07T02:27:04+0000",
+                                      "type":  "CODE_SMELL",
+                                      "scope":  "MAIN",
+                                      "quickFixAvailable":  false,
+                                      "messageFormattings":  [
+
+                                                             ],
+                                      "codeVariants":  [
+
+                                                       ],
+                                      "cleanCodeAttribute":  "CONVENTIONAL",
+                                      "cleanCodeAttributeCategory":  "CONSISTENT",
+                                      "impacts":  [
+                                                      {
+                                                          "softwareQuality":  "MAINTAINABILITY",
+                                                          "severity":  "LOW"
+                                                      }
+                                                  ],
+                                      "issueStatus":  "OPEN",
+                                      "prioritizedRule":  false
+                                  }
+                              ],
+                   "components":  [
+                                      {
+                                          "key":  "texticode:FRONTEND/src/views/cliente/PedidosEntregas.vue",
+                                          "enabled":  true,
+                                          "qualifier":  "FIL",
+                                          "name":  "PedidosEntregas.vue",
+                                          "longName":  "FRONTEND/src/views/cliente/PedidosEntregas.vue",
+                                          "path":  "FRONTEND/src/views/cliente/PedidosEntregas.vue"
+                                      },
+                                      {
+                                          "key":  "texticode",
+                                          "enabled":  true,
+                                          "qualifier":  "TRK",
+                                          "name":  "Texticode",
+                                          "longName":  "Texticode"
+                                      }
+                                  ],
+                   "facets":  [
+                                  {
+                                      "property":  "severities",
+                                      "values":  [
+                                                     {
+                                                         "val":  "MAJOR",
+                                                         "count":  76
+                                                     },
+                                                     {
+                                                         "val":  "MINOR",
+                                                         "count":  34
+                                                     },
+                                                     {
+                                                         "val":  "CRITICAL",
+                                                         "count":  19
+                                                     },
+                                                     {
+                                                         "val":  "INFO",
+                                                         "count":  4
+                                                     },
+                                                     {
+                                                         "val":  "BLOCKER",
+                                                         "count":  0
+                                                     }
+                                                 ]
+                                  },
+                                  {
+                                      "property":  "types",
+                                      "values":  [
+                                                     {
+                                                         "val":  "CODE_SMELL",
+                                                         "count":  133
+                                                     },
+                                                     {
+                                                         "val":  "BUG",
+                                                         "count":  0
+                                                     },
+                                                     {
+                                                         "val":  "VULNERABILITY",
+                                                         "count":  0
+                                                     }
+                                                 ]
+                                  },
+                                  {
+                                      "property":  "impactSoftwareQualities",
+                                      "values":  [
+                                                     {
+                                                         "val":  "MAINTAINABILITY",
+                                                         "count":  133
+                                                     },
+                                                     {
+                                                         "val":  "RELIABILITY",
+                                                         "count":  3
+                                                     },
+                                                     {
+                                                         "val":  "SECURITY",
+                                                         "count":  0
+                                                     }
+                                                 ]
+                                  },
+                                  {
+                                      "property":  "impactSeverities",
+                                      "values":  [
+                                                     {
+                                                         "val":  "BLOCKER",
+                                                         "count":  0
+                                                     },
+                                                     {
+                                                         "val":  "HIGH",
+                                                         "count":  19
+                                                     },
+                                                     {
+                                                         "val":  "INFO",
+                                                         "count":  0
+                                                     },
+                                                     {
+                                                         "val":  "LOW",
+                                                         "count":  54
+                                                     },
+                                                     {
+                                                         "val":  "MEDIUM",
+                                                         "count":  61
+                                                     }
+                                                 ]
+                                  },
+                                  {
+                                      "property":  "rules",
+                                      "values":  [
+                                                     {
+                                                         "val":  "javascript:S3358",
+                                                         "count":  28
+                                                     },
+                                                     {
+                                                         "val":  "Web:S6819",
+                                                         "count":  19
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S3776",
+                                                         "count":  18
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S6353",
+                                                         "count":  12
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S6535",
+                                                         "count":  9
+                                                     },
+                                                     {
+                                                         "val":  "css:S4666",
+                                                         "count":  7
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S6582",
+                                                         "count":  6
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S3863",
+                                                         "count":  5
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S1481",
+                                                         "count":  4
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S4624",
+                                                         "count":  3
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S1854",
+                                                         "count":  3
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S1135",
+                                                         "count":  3
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S1940",
+                                                         "count":  2
+                                                     },
+                                                     {
+                                                         "val":  "Web:S6807",
+                                                         "count":  2
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S1128",
+                                                         "count":  2
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S6653",
+                                                         "count":  2
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S3800",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S5869",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S6594",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S6557",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "Web:S6840",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "Web:AvoidCommentedOutCodeCheck",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "javascript:S1186",
+                                                         "count":  1
+                                                     },
+                                                     {
+                                                         "val":  "Web:S1135",
+                                                         "count":  1
+                                                     }
+                                                 ]
+                                  }
+                              ]
+               },
+    "hotspots":  {
+                     "paging":  {
+                                    "pageIndex":  1,
+                                    "pageSize":  1,
+                                    "total":  18
+                                },
+                     "hotspots":  [
+                                      {
+                                          "key":  "a1736f12-5ef7-463f-b534-a9c2cce60341",
+                                          "component":  "texticode:FRONTEND/src/components/AppSidebar.vue",
+                                          "project":  "texticode",
+                                          "securityCategory":  "xss",
+                                          "vulnerabilityProbability":  "HIGH",
+                                          "status":  "TO_REVIEW",
+                                          "line":  95,
+                                          "message":  "Make sure bypassing Vue built-in sanitization is safe here.",
+                                          "author":  "stevanwagner1@gmail.com",
+                                          "creationDate":  "2026-10-29T01:57:20+0000",
+                                          "updateDate":  "2026-12-07T02:27:04+0000",
+                                          "textRange":  {
+                                                            "startLine":  95,
+                                                            "endLine":  95,
+                                                            "startOffset":  55,
+                                                            "endOffset":  73
+                                                        },
+                                          "flows":  [
+
+                                                    ],
+                                          "ruleKey":  "javascript:S6299",
+                                          "messageFormattings":  [
+
+                                                                 ]
+                                      }
+                                  ],
+                     "components":  [
+                                        {
+                                            "key":  "texticode:FRONTEND/src/components/AppSidebar.vue",
+                                            "qualifier":  "FIL",
+                                            "name":  "AppSidebar.vue",
+                                            "longName":  "FRONTEND/src/components/AppSidebar.vue",
+                                            "path":  "FRONTEND/src/components/AppSidebar.vue"
+                                        },
+                                        {
+                                            "key":  "texticode",
+                                            "qualifier":  "TRK",
+                                            "name":  "Texticode",
+                                            "longName":  "Texticode"
+                                        }
+                                    ]
+                 }
+}

@@ -77,7 +77,7 @@
       <div v-else class="cards-list">
         <TransitionGroup name="row" :key="filterKey">
           <div
-            v-for="(o, idx) in ordenesFiltradas"
+            v-for="(o, idx) in ordenesVisibles"
             :key="o.Id_Orden"
             class="orden-card"
             :class="{ 'card-eliminando': o._eliminando }"
@@ -142,6 +142,15 @@
           </div>
         </TransitionGroup>
       </div>
+      <!-- Paginación: con muchas órdenes, dibujarlas todas a la vez hacía lenta la pantalla -->
+      <BasePagination
+        v-if="!cargando && ordenesFiltradas.length"
+        v-model:pagina="pagina"
+        v-model:por-pagina="porPagina"
+        :total="ordenesFiltradas.length"
+        :opciones-tamano="[12, 24, 48]"
+        etiqueta="órdenes"
+      />
 
     </main>
 
@@ -222,7 +231,7 @@
             <fieldset class="tx-form-section">
               <legend class="tx-form-section__title">Materiales <span class="tx-field__req" aria-hidden="true">*</span></legend>
 
-              <TransitionGroup v-if="form.materiales_seleccionados.length > 0" name="chip" tag="ul" class="chips-wrap" aria-label="Materiales de la orden">
+              <ul v-if="form.materiales_seleccionados.length > 0" class="chips-wrap" aria-label="Materiales de la orden"><TransitionGroup name="chip">
                 <li v-for="(item, idx) in form.materiales_seleccionados" :key="item.Id_Material" class="chip-selected">
                   <span class="chip-nombre">{{ item.Nombre_Material }}</span>
                   <label class="chip-cantidad-wrap">
@@ -234,7 +243,7 @@
                     <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                   </button>
                 </li>
-              </TransitionGroup>
+              </TransitionGroup></ul>
 
               <BaseField :label="form.materiales_seleccionados.length ? 'Agregar otro material' : 'Agregar material'"
                 :error="v.error('materiales')"
@@ -259,7 +268,7 @@
             <fieldset class="tx-form-section">
               <legend class="tx-form-section__title">Operarios y fases</legend>
 
-              <TransitionGroup v-if="form.fases.length > 0" name="chip" tag="ul" class="chips-wrap" aria-label="Fases de la orden">
+              <ul v-if="form.fases.length > 0" class="chips-wrap" aria-label="Fases de la orden"><TransitionGroup name="chip">
                 <li v-for="(f, idx) in form.fases" :key="f.Id_Orden_Operario || `n-${idx}-${f.Id_Operario}`" class="chip-selected chip-fase-item">
                   <span class="chip-nombre">F{{ f.Numero_Fase }} · {{ nombreOperario(f.Id_Operario) }}</span>
                   <span v-if="f.Descripcion_Fase" class="chip-fase-desc">{{ f.Descripcion_Fase }}</span>
@@ -270,7 +279,7 @@
                     <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                   </button>
                 </li>
-              </TransitionGroup>
+              </TransitionGroup></ul>
               <p v-else class="tx-field__hint orden-sin-fases">Sin fases todavía. Cada fase es un paso de producción con su operario.</p>
 
               <div class="fase-add-grid">
@@ -428,6 +437,7 @@ import {
   getUsuarios, getMateriales,
   getMaterialesDeOrden, agregarMaterialOrden, eliminarMaterialOrden,
   getFasesDeOrden, crearFaseOperario, eliminarFaseOperario,
+  getMaterialesDeTodasLasOrdenes, getFasesDeTodasLasOrdenes,
   crearComprobante
 } from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
@@ -435,6 +445,8 @@ import PageHeader from '../../components/PageHeader.vue'
 import KpiCard from '../../components/KpiCard.vue'
 import ProgresoFases from '../../components/ProgresoFases.vue'
 import EmptyState from '../../components/base/EmptyState.vue'
+import BasePagination from '../../components/base/BasePagination.vue'
+import { usePagination } from '../../composables/usePagination'
 import BaseModal from '../../components/base/BaseModal.vue'
 import BaseDrawer from '../../components/base/BaseDrawer.vue'
 import BaseField from '../../components/base/BaseField.vue'
@@ -574,27 +586,35 @@ async function cargarDatos() {
     operarios.value  = dataUsuarios.filter(u => (u.Rol || '').toLowerCase() === 'operario')
     materiales.value = dataMateriales
 
-    // 1) Pintar ya la lista con los datos base: en celular la tabla aparece
-    //    sin esperar las 2 peticiones extra por cada orden.
+    // 1) Pintar ya la lista con los datos base.
     const base = Array.isArray(dataOrdenes) ? dataOrdenes : []
     ordenes.value = base.map(o => ({ ...o, materialesExtra: [], fasesExtra: [] }))
     cargando.value = false
 
-    // 2) Completar materiales y fases en segundo plano (ambas en paralelo
-    //    por orden; antes iban una detrás de la otra).
-    const ordenesCompletas = await Promise.all(
-      base.map(async o => {
-        const [mats, fases] = await Promise.allSettled([
-          getMaterialesDeOrden(o.Id_Orden),
-          getFasesDeOrden(o.Id_Orden),
-        ])
-        const materialesExtra = mats.status === 'fulfilled' && Array.isArray(mats.value) ? mats.value : []
-        const fasesExtra = (fases.status === 'fulfilled' && Array.isArray(fases.value) ? fases.value : [])
-          .sort((a, b) => a.Numero_Fase - b.Numero_Fase)
-        return { ...o, materialesExtra, fasesExtra }
-      })
-    )
-    ordenes.value = ordenesCompletas
+    // 2) Completar materiales y fases con dos peticiones para todas las órdenes.
+    //    Antes eran 2 peticiones por orden: con 1.000 órdenes, más de 1.300 y 7 s
+    //    de carga (defecto D1 del modelo de calidad).
+    const [mats, fases] = await Promise.allSettled([
+      getMaterialesDeTodasLasOrdenes(),
+      getFasesDeTodasLasOrdenes(),
+    ])
+    const agruparPorOrden = resultado => {
+      const grupos = new Map()
+      const lista = resultado.status === 'fulfilled' && Array.isArray(resultado.value) ? resultado.value : []
+      for (const fila of lista) {
+        const clave = String(fila.Id_Orden)
+        if (!grupos.has(clave)) grupos.set(clave, [])
+        grupos.get(clave).push(fila)
+      }
+      return grupos
+    }
+    const materialesPorOrden = agruparPorOrden(mats)
+    const fasesPorOrden = agruparPorOrden(fases)
+    ordenes.value = base.map(o => ({
+      ...o,
+      materialesExtra: materialesPorOrden.get(String(o.Id_Orden)) || [],
+      fasesExtra: [...(fasesPorOrden.get(String(o.Id_Orden)) || [])].sort((a, b) => a.Numero_Fase - b.Numero_Fase),
+    }))
   } catch (err) {
     ordenes.value = []
   } finally {
@@ -653,6 +673,9 @@ const ordenesFiltradas = computed(() => {
   lista.sort((a, b) => new Date(a.Fecha_Limite) - new Date(b.Fecha_Limite))
   return lista
 })
+const { pagina, porPagina, visibles: ordenesVisibles, reiniciar: reiniciarPagina } =
+  usePagination(ordenesFiltradas, { porPagina: 12, clave: 'produccion' })
+watch([filtroCliente, filtroEstado], reiniciarPagina)
 
 // ── HELPERS DE FECHA / ESTILO ─────────────────────────────────
 function formatFechaCorta(fecha) {
@@ -719,7 +742,6 @@ async function abrirModal(o) {
       const fases = await getFasesDeOrden(o.Id_Orden)
       fasesActuales = (Array.isArray(fases) ? fases : [])
         .map(f => ({
-          Id_Orden_Operario: f.Id_Orden_Operario,   
           Id_Orden_Operario: f.Id_Orden_Operario,
           Estado_Fase:       f.Estado_Fase,
           Id_Operario:      f.Id_Operario,

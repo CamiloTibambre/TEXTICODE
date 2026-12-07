@@ -76,11 +76,14 @@ export const activarRolGlobal     = (id)       => request(`/superadmin/roles/${i
 
 // ── ORDEN MATERIAL ────────────────────────────────────────
 export const getMaterialesDeOrden  = (idOrden)              => request(`/orden-material/orden/${idOrden}`)
+// Materiales y fases de todas las órdenes de la empresa en una sola petición cada uno
+export const getMaterialesDeTodasLasOrdenes = () => request('/orden-material')
 export const agregarMaterialOrden  = (body)                 => request('/orden-material', { method: 'POST', body: JSON.stringify(body) })
 export const eliminarMaterialOrden = (idOrden, idProducto)  => request(`/orden-material/${idOrden}/${idProducto}`, { method: 'DELETE' })
 
 // ── ORDEN OPERARIO (FASES) ────────────────────────────────
 export const getFasesDeOrden      = (idOrden)  => request(`/orden-operario/orden/${idOrden}`)
+export const getFasesDeTodasLasOrdenes = () => request('/orden-operario')
 export const getFasesDeOperario   = (idOperario) => request(`/orden-operario/operario/${idOperario}`)
 export const getHistorialFasesDeOperario = (idOperario) => request(`/orden-operario/operario/${idOperario}/historial`)
 export const completarFaseOperario = (id, body = {}) => request(`/orden-operario/${id}/completar`, { method: 'PATCH', body: JSON.stringify(body) })

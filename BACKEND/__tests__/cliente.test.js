@@ -2,7 +2,7 @@
 // ROL CLIENTE · RF-066 a RF-075 — pruebas del BACKEND
 // Supertest contra la API real, con BD y SendGrid simulados.
 // ═══════════════════════════════════════════════════════════════
-import { describe, test, expect, beforeAll, beforeEach } from '@jest/globals'
+import { describe, test, expect, beforeAll, beforeEach, jest } from '@jest/globals'
 import request from 'supertest'
 import { cargarApp } from './helpers/app.js'
 import { iniciarSesionComo } from './helpers/sesiones.js'
@@ -186,5 +186,48 @@ describe('RF-072 · Alertas de materiales', () => {
     const alertas = await request(app).get('/api/materiales/alertas/stock-bajo').set('Authorization', tokenCliente)
     expect(inventario.status).toBe(403)
     expect(alertas.status).toBe(403)
+  })
+})
+
+// ─────────────────────────────────────────────────────────────
+// Defecto D2 del modelo de calidad: Pedidos y Entregas pedía esta ruta y no existía (404).
+describe('RF-068 · Monitorear progreso de entrega', () => {
+  test('RF-068 B01 devuelve el avance por fases y los materiales de los pedidos propios', async () => {
+    db.cuando('GROUP BY oo."Id_Orden", oo."Numero_Fase"', [
+      { Id_Orden: 40, Numero_Fase: 1, Descripcion_Fase: 'Corte', Operarios: 2, Completados: 2, Hecho: 100, Estado_Fase: 'Completada', Fecha_Completada: '2026-11-20T10:00:00Z' },
+      { Id_Orden: 40, Numero_Fase: 2, Descripcion_Fase: 'Costura', Operarios: 1, Completados: 0, Hecho: 40, Estado_Fase: 'En Proceso', Fecha_Completada: null },
+    ])
+    db.cuando('SELECT om."Id_Orden", m."Id_Material"', [
+      { Id_Orden: 40, Id_Material: 1, Nombre_Material: 'Tela Oxford', Cantidad_Usada: 30, Unidad: 'metros' },
+    ])
+    const res = await request(app).get('/api/orden-operario/cliente/3').set('Authorization', tokenCliente)
+
+    expect(res.status).toBe(200)
+    expect(res.body.fases).toHaveLength(2)
+    expect(res.body.fases[1]).toEqual(expect.objectContaining({ Numero_Fase: 2, Operarios: 1, Completados: 0, Hecho: 40, Estado_Fase: 'En Proceso' }))
+    expect(res.body.materiales).toEqual([expect.objectContaining({ Id_Orden: 40, Nombre_Material: 'Tela Oxford', Cantidad_Usada: 30 })])
+    expect(db.paramsDe('GROUP BY oo."Id_Orden", oo."Numero_Fase"')).toEqual(['3', 1])
+    expect(db.paramsDe('SELECT om."Id_Orden", m."Id_Material"')).toEqual(['3', 1])
+  })
+
+  test('RF-068 B02 un cliente no puede ver el avance de los pedidos de otro cliente (403)', async () => {
+    const res = await request(app).get('/api/orden-operario/cliente/8').set('Authorization', tokenCliente)
+    expect(res.status).toBe(403)
+    expect(db.ejecuto('GROUP BY oo."Id_Orden", oo."Numero_Fase"')).toBe(false)
+  })
+
+  test('RF-068 B03 un cliente sin fases registradas recibe listas vacías', async () => {
+    const res = await request(app).get('/api/orden-operario/cliente/3').set('Authorization', tokenCliente)
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ fases: [], materiales: [] })
+  })
+  test('RF-068 B04 si la base de datos falla responde 500 sin exponer el detalle', async () => {
+    db.cuando('GROUP BY oo."Id_Orden", oo."Numero_Fase"', new Error('conexión perdida'))
+    const espia = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await request(app).get('/api/orden-operario/cliente/3').set('Authorization', tokenCliente)
+    espia.mockRestore()
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ error: 'Error interno del servidor.' })
   })
 })
