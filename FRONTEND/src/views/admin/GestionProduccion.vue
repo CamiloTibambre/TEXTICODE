@@ -742,7 +742,6 @@ async function abrirModal(o) {
       const fases = await getFasesDeOrden(o.Id_Orden)
       fasesActuales = (Array.isArray(fases) ? fases : [])
         .map(f => ({
-          Id_Orden_Operario: f.Id_Orden_Operario,   
           Id_Orden_Operario: f.Id_Orden_Operario,
           Estado_Fase:       f.Estado_Fase,
           Id_Operario:      f.Id_Operario,

@@ -293,7 +293,12 @@ const sortKeyClientes = ref('nombre')
 const sortDirClientes = ref(1)
 
 function sortClientes(key) {
-  sortKeyClientes.value === key ? sortDirClientes.value *= -1 : (sortKeyClientes.value = key, sortDirClientes.value = 1)
+  if (sortKeyClientes.value === key) {
+    sortDirClientes.value *= -1
+  } else {
+    sortKeyClientes.value = key
+    sortDirClientes.value = 1
+  }
 }
 
 const clientesFiltradosOrdenados = computed(() => {

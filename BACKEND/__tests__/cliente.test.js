@@ -2,7 +2,7 @@
 // ROL CLIENTE · RF-066 a RF-075 — pruebas del BACKEND
 // Supertest contra la API real, con BD y SendGrid simulados.
 // ═══════════════════════════════════════════════════════════════
-import { describe, test, expect, beforeAll, beforeEach } from '@jest/globals'
+import { describe, test, expect, beforeAll, beforeEach, jest } from '@jest/globals'
 import request from 'supertest'
 import { cargarApp } from './helpers/app.js'
 import { iniciarSesionComo } from './helpers/sesiones.js'
@@ -220,5 +220,14 @@ describe('RF-068 · Monitorear progreso de entrega', () => {
     const res = await request(app).get('/api/orden-operario/cliente/3').set('Authorization', tokenCliente)
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ fases: [], materiales: [] })
+  })
+  test('RF-068 B04 si la base de datos falla responde 500 sin exponer el detalle', async () => {
+    db.cuando('GROUP BY oo."Id_Orden", oo."Numero_Fase"', new Error('conexión perdida'))
+    const espia = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await request(app).get('/api/orden-operario/cliente/3').set('Authorization', tokenCliente)
+    espia.mockRestore()
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ error: 'Error interno del servidor.' })
   })
 })

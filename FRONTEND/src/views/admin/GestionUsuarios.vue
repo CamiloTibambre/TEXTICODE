@@ -425,7 +425,14 @@ function avatarColor(n) { return PALETTES[(n?.charCodeAt(0)||0) % PALETTES.lengt
 // ── ORDENAMIENTO ──
 const sortKey = ref('nombre')
 const sortDir = ref(1)
-function sortBy(key) { sortKey.value === key ? sortDir.value *= -1 : (sortKey.value = key, sortDir.value = 1) }
+function sortBy(key) {
+  if (sortKey.value === key) {
+    sortDir.value *= -1
+  } else {
+    sortKey.value = key
+    sortDir.value = 1
+  }
+}
 
 const usuariosFiltrados = computed(() =>
   usuarios.value.filter(u => {

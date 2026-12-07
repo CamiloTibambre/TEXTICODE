@@ -481,7 +481,7 @@ function soloDigitos(v) {
 function slugify(texto) {
   return String(texto || '')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-+)|(-+$)/g, '')
 }
 
 // ── VALIDACIONES (mismas reglas que el backend) ──

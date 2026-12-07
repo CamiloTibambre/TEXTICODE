@@ -2,7 +2,7 @@
 // MÓDULO 5 · ADMINISTRADOR – GESTIÓN DE PRODUCCIÓN (RF-024 a RF-034)
 // Integrante: Andrés Lancheros
 // ═══════════════════════════════════════════════════════════════
-import { describe, test, expect, beforeAll, beforeEach } from '@jest/globals'
+import { describe, test, expect, beforeAll, beforeEach, jest } from '@jest/globals'
 import request from 'supertest'
 import { cargarApp } from './helpers/app.js'
 import { errorPg } from './helpers/dbFalsa.js'
@@ -390,5 +390,18 @@ describe('RF-028 · Carga en bloque de materiales y fases', () => {
     expect(materiales.status).toBe(403)
     expect(db.ejecuto('WHERE oo."Id_Empresa" = $1')).toBe(false)
     expect(db.ejecuto('WHERE om."Id_Empresa" = $1')).toBe(false)
+  })
+  test('si la base de datos falla, ambas cargas responden 500 sin exponer el detalle', async () => {
+    db.cuando('WHERE oo."Id_Empresa" = $1', new Error('conexión perdida'))
+    db.cuando('WHERE om."Id_Empresa" = $1', new Error('conexión perdida'))
+    const espia = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const fases = await request(app).get('/api/orden-operario').set('Authorization', tokenAdmin)
+    const materiales = await request(app).get('/api/orden-material').set('Authorization', tokenAdmin)
+    espia.mockRestore()
+
+    expect(fases.status).toBe(500)
+    expect(materiales.status).toBe(500)
+    expect(fases.body).toEqual({ error: 'Error interno del servidor.' })
+    expect(materiales.body).toEqual({ error: 'Error interno del servidor.' })
   })
 })
