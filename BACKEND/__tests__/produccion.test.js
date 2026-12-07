@@ -168,6 +168,16 @@ describe('RF-028 · Ver tareas asignadas a operarios', () => {
     }))
   })
 
+  test('D5: si la orden no tiene operario general, trae los operarios de sus fases', async () => {
+    db.cuando('ORDER BY op."Fecha_Limite" ASC', [{ ...ordenBD, Operario: 'Andrés Lancheros' }])
+    const res = await request(app).get('/api/ordenes').set('Authorization', tokenAdmin)
+    expect(res.status).toBe(200)
+    expect(res.body[0].Operario).toBe('Andrés Lancheros')
+    // La consulta cae a orden_operario cuando orden_produccion.Id_Operario está vacío
+    expect(db.ejecuto('COALESCE(')).toBe(true)
+    expect(db.ejecuto('FROM orden_operario oo')).toBe(true)
+  })
+
   test('un operario no puede ver el listado general de órdenes (403)', async () => {
     const token = iniciarSesionComo(db, 'operario')
     const res = await request(app).get('/api/ordenes').set('Authorization', token)

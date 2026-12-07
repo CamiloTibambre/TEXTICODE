@@ -4,6 +4,17 @@ import { hasRole, requireRoles, requireSelfParamOrRoles } from '../middleware/ro
 
 const router = Router()
 
+// Las órdenes nuevas asignan operarios por fase (orden_operario) y dejan vacío
+// orden_produccion.Id_Operario. Si ese campo está vacío, se listan los operarios
+// de las fases para que reportes y vistas no muestren la orden sin operario.
+const OPERARIO_DE_LA_ORDEN = `COALESCE(
+  opr."Nombre_Completo",
+  (SELECT string_agg(DISTINCT uo."Nombre_Completo", ', ' ORDER BY uo."Nombre_Completo")
+     FROM orden_operario oo
+     JOIN usuario uo ON uo."Id_Usuario" = oo."Id_Operario"
+    WHERE oo."Id_Orden" = op."Id_Orden")
+)`
+
 function sincronizarCalendario(idOrden, empresaId) {
   if (process.env.NODE_ENV === 'test') return
   import('./googleCalendar.js')
@@ -35,7 +46,7 @@ router.get('/', requireRoles('admin'), async (req, res) => {
       SELECT op.*,
              u."Nombre_Completo"   AS "Cliente",
              m."Nombre_Material"   AS "NombreMaterial",
-             opr."Nombre_Completo" AS "Operario"
+             ${OPERARIO_DE_LA_ORDEN} AS "Operario"
       FROM orden_produccion op
       INNER JOIN usuario u ON op."Id_Cliente" = u."Id_Usuario"
       INNER JOIN material m ON op."Id_Material" = m."Id_Material" AND m."Id_Empresa" = op."Id_Empresa"
@@ -60,7 +71,7 @@ router.get('/operario/:idOperario', requireSelfParamOrRoles('idOperario', 'admin
       SELECT op.*,
              u."Nombre_Completo"   AS "Cliente",
              m."Nombre_Material"   AS "NombreMaterial",
-             opr."Nombre_Completo" AS "Operario"
+             ${OPERARIO_DE_LA_ORDEN} AS "Operario"
       FROM orden_produccion op
       INNER JOIN usuario u ON op."Id_Cliente" = u."Id_Usuario"
       INNER JOIN material m ON op."Id_Material" = m."Id_Material" AND m."Id_Empresa" = op."Id_Empresa"
@@ -94,7 +105,7 @@ router.get('/cliente/:idCliente', requireSelfParamOrRoles('idCliente', 'admin'),
       SELECT op.*,
              u."Nombre_Completo"   AS "Cliente",
              m."Nombre_Material"   AS "NombreMaterial",
-             opr."Nombre_Completo" AS "Operario"
+             ${OPERARIO_DE_LA_ORDEN} AS "Operario"
       FROM orden_produccion op
       INNER JOIN usuario u ON op."Id_Cliente" = u."Id_Usuario"
       INNER JOIN material m ON op."Id_Material" = m."Id_Material" AND m."Id_Empresa" = op."Id_Empresa"
@@ -118,7 +129,7 @@ router.get('/:id', async (req, res) => {
       SELECT op.*,
              u."Nombre_Completo"   AS "Cliente",
              m."Nombre_Material"   AS "NombreMaterial",
-             opr."Nombre_Completo" AS "Operario"
+             ${OPERARIO_DE_LA_ORDEN} AS "Operario"
       FROM orden_produccion op
       INNER JOIN usuario u ON op."Id_Cliente" = u."Id_Usuario"
       INNER JOIN material m ON op."Id_Material" = m."Id_Material" AND m."Id_Empresa" = op."Id_Empresa"
@@ -163,7 +174,7 @@ router.get('/estado/:estado', requireRoles('admin'), async (req, res) => {
       SELECT op.*,
              u."Nombre_Completo"   AS "Cliente",
              m."Nombre_Material"   AS "NombreMaterial",
-             opr."Nombre_Completo" AS "Operario"
+             ${OPERARIO_DE_LA_ORDEN} AS "Operario"
       FROM orden_produccion op
       INNER JOIN usuario u ON op."Id_Cliente" = u."Id_Usuario"
       INNER JOIN material m ON op."Id_Material" = m."Id_Material" AND m."Id_Empresa" = op."Id_Empresa"
