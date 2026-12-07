@@ -757,7 +757,8 @@ async function exportarExcel(r) {
     // corte valores como "Camisas Negras y Blancas" (mínimo el del mapa o 12).
     const anchoColumna = (h) => {
       const largo = Math.max(String(h).length, ...rows.map(f => String(f[h] ?? '').length))
-      return Math.min(Math.max(colWidthMap[h] || 12, largo + 4), 60)
+      // Margen amplio: los visores de celular usan letra más ancha que Excel
+      return Math.min(Math.max(colWidthMap[h] || 12, Math.ceil(largo * 1.25) + 6), 70)
     }
     const colsXml = headers.map((h,i) => `<col min="${i+1}" max="${i+1}" width="${anchoColumna(h)}" customWidth="1"/>`).join('')
 
