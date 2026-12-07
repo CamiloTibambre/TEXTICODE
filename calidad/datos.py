@@ -19,7 +19,7 @@ CARACT = [
 M = [
  # ---------- Adecuación funcional
  ('M01','AF','Completitud funcional','Requisitos funcionales con prueba automatizada','RF con al menos un caso Jest / RF especificados','≥ 80 %','61 / 75 = 81,3 %','Cumple','Pruebas Jest (BACKEND/__tests__, FRONTEND/tests); Especificación 02.2','—'),
- ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','397 / 397 = 100 %','Cumple','Ejecución del 7/12/2026 (234 backend y 163 frontend)','—'),
+ ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','398 / 398 = 100 %','Cumple','Ejecución del 7/12/2026 (235 backend y 163 frontend)','—'),
  ('M02b','AF','Corrección funcional','Pantallas que cargan sin errores del API','Pantallas sin respuestas 4xx o 5xx al cargar / pantallas con rol','100 %','15 / 15 = 100 % (antes 14 / 15: Pedidos y Entregas recibía 404; defecto D2 corregido)','Cumple','Medición en Chrome con sesión de cada rol (Anexo C)','—'),
  ('M03','AF','Corrección funcional','Suite heredada de pruebas de aislamiento','Casos aprobados / casos ejecutados (node:test, BACKEND/test)','100 %','69 / 81 = 85,2 %','Parcial','Ejecución de node --test test/*.test.js el 6/12/2026','RNF-008'),
  ('M04','AF','Pertinencia funcional','Casos de prueba de aceptación aprobados','Casos aprobados / casos diseñados (QA manual)','100 %','43 / 43 = 100 %','Cumple','Informe QA Texticode, partes 1 a 4','—'),
@@ -32,7 +32,7 @@ M = [
  ('M09','EF','Comportamiento temporal','Puntaje de rendimiento de Lighthouse (inicio de sesión, móvil)','Mediana de 3 ejecuciones','≥ 90','89 (84 – 92)','Parcial','Lighthouse 12.8','RNF-002'),
  # ---------- Compatibilidad
  ('M10','CO','Interoperabilidad','Integraciones externas verificadas','Integraciones con pruebas aprobadas / integraciones usadas','100 %','Google OAuth, Google Calendar y correo con pruebas aprobadas; la app móvil usa la misma API','Cumple','Pruebas RF-002, RF-044 a RF-047, RF-033, RF-071','—'),
- ('M11','CO','Coexistencia','Navegadores probados','Pantallas que cargan sin errores de JavaScript en cada navegador del RNF','Chrome, Edge, Firefox y Android','Chrome 158 de escritorio y Chrome con perfil Android: 15 / 15 pantallas sin errores de JavaScript; Edge, Firefox y un Android real sin probar','Parcial','Medición en Chrome (Anexo C)','RNF-016'),
+ ('M11','CO','Coexistencia','Navegadores probados','Pantallas que cargan sin errores de JavaScript en cada navegador del RNF','Chrome, Edge, Firefox y Android','Chrome 158: 15 / 15 pantallas sin errores de JavaScript; Edge, Firefox y Chrome en un Android real: 7 / 7 pasos de la prueba de humo en cada uno','Cumple','Medición en Chrome y prueba de humo del 7/12/2026 (Anexo C)','RNF-016'),
  # ---------- Interacción
  ('M12','IN','Inclusividad','Puntaje de accesibilidad de Lighthouse','Lighthouse, perfil móvil','≥ 90','Inicio de sesión 100; página de inicio 93','Cumple','Lighthouse 12.8','—'),
  ('M13','IN','Inclusividad','Bugs de accesibilidad en plantillas','Bugs de SonarQube en reglas Web (ARIA, listas, etiquetas)','0','0 bugs (antes 7; corregidos el 7/12/2026)','Cumple','SonarQube 10.7, análisis del 7/12/2026','—'),
@@ -43,7 +43,7 @@ M = [
  ('M17','IN','Autodescriptividad','Interfaz y mensajes en español','Revisión de vistas y mensajes de error','100 %','Interfaz y mensajes de error en español','Cumple','Inspección de FRONTEND/src/views y respuestas del API','RNF-013'),
  # ---------- Fiabilidad
  ('M18','FI','Ausencia de fallos','Calificación de confiabilidad de SonarQube','Escala A a E según el bug más grave','A o B','A (0 bugs; antes C con 7 bugs)','Cumple','SonarQube 10.7, análisis del 7/12/2026','—'),
- ('M19','FI','Disponibilidad','Disponibilidad mensual del servicio','Tiempo en servicio / tiempo total, monitoreando /health','≥ 99 %','Sin monitoreo; el backend corre en el plan gratuito de Render, que se suspende por inactividad','Sin evidencia','—','RNF-019'),
+ ('M19','FI','Disponibilidad','Disponibilidad mensual del servicio','Tiempo en servicio / tiempo total, monitoreando /health','≥ 99 %','Monitoreo activo desde el 7/12/2026 con UptimeRobot cada 5 minutos sobre /health y la web; el mes completo termina el 7/01/2027. El backend sigue en el plan gratuito de Render, que se suspende por inactividad','Parcial','Panel de UptimeRobot (capturas semanales)','RNF-019'),
  ('M20','FI','Tolerancia a fallos','Operaciones de inventario atómicas','Rutas con BEGIN/COMMIT/ROLLBACK y pruebas de stock sin descuento parcial','100 %','Transacciones en materiales.js, orden_material.js, orden_operario.js y usuarios.js; pruebas RF-031 aprobadas','Cumple','Revisión de código y pruebas Jest','RNF-020'),
  ('M21','FI','Recuperabilidad','Respaldo y restauración probados','Plan aprobado y evidencia de copia y restauración','Plan + evidencias','Plan v1.1 con RPO 24 h, RTO 4 h y scripts; copia y restauración ensayadas en la base de prueba con conteos idénticos; faltan las evidencias sobre la base de producción','Parcial','Plan de Respaldo y Recuperación v1.1; prueba de pg_dump y pg_restore del 6/12/2026 (Anexo C)','RNF-018'),
  # ---------- Seguridad
@@ -65,7 +65,7 @@ M = [
  ('M36','MA','Modificabilidad','Funciones demasiado complejas','Funciones con complejidad cognitiva > 15 / funciones','≤ 5 %','18 / 1.193 = 1,5 %','Cumple','SonarQube 10.7 (regla S3776)','—'),
  ('M37','MA','Capacidad de prueba','Cobertura de código','Cobertura combinada de líneas y ramas','≥ 80 %','55,3 % (código nuevo: 100 %)','No cumple','SonarQube 10.7 con LCOV de Jest','RNF-017'),
  ('M38','MA','Modularidad','Separación por capas','Revisión de la estructura del código','Capas separadas','Rutas, middleware y servicios en el backend; vistas, componentes, servicios y almacenes en el frontend','Cumple','Inspección del repositorio','—'),
- ('M39','MA','Modificabilidad','Cambios integrados por pull request','Fusiones a main mediante PR','100 %','PR #152 como último cambio; 258 fusiones en el historial','Cumple','Historial de GitHub','RNF-017'),
+ ('M39','MA','Modificabilidad','Cambios integrados por pull request','Fusiones a main mediante PR','100 %','PR #156 como último cambio; 262 fusiones en el historial','Cumple','Historial de GitHub','RNF-017'),
  # ---------- Flexibilidad
  ('M40','FL','Instalabilidad','Instalación documentada y repetible','Plan de instalación ensayado y tiempo con Docker Compose','Plan + < 15 min','Plan de instalación ensayado en EC2 y docker-compose.yml funcional; el tiempo de 15 min no se midió','Parcial','Plan de Instalación v1.0; docker-compose.yml','RNF-021'),
  ('M41','FL','Adaptabilidad','Plataformas de despliegue soportadas','Despliegues exitosos sin cambiar código','≥ 2','6: Vercel, Netlify, Cloudflare, GitHub Pages, Render y AWS EC2','Cumple','Informes de despliegue','—'),
