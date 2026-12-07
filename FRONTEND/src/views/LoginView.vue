@@ -89,24 +89,24 @@
       <div class="form" :class="{ visible: cardVisible }">
 
         <div class="form-group" :class="{ focused: focusEmail, 'has-error': error && !email }">
-          <label>Nombre de usuario</label>
+          <label for="login-usuario">Nombre de usuario</label>
           <div class="input-wrap">
             <svg class="input-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
             </svg>
-            <input v-model="email" type="text" placeholder="Tu nombre de usuario"
+            <input id="login-usuario" v-model="email" type="text" placeholder="Tu nombre de usuario"
               @focus="focusEmail = true" @blur="focusEmail = false"
               @keyup.enter="iniciarSesion" autocomplete="username">
           </div>
         </div>
 
         <div class="form-group" :class="{ focused: focusPass, 'has-error': error && !password }">
-          <label>Contraseña</label>
+          <label for="login-password">Contraseña</label>
           <div class="input-wrap">
             <svg class="input-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
             </svg>
-            <input v-model="password" :type="showPass ? 'text' : 'password'" placeholder="••••••••"
+            <input id="login-password" v-model="password" :type="showPass ? 'text' : 'password'" placeholder="••••••••"
               @focus="focusPass = true" @blur="focusPass = false"
               @keyup.enter="iniciarSesion" autocomplete="current-password">
             <button class="toggle-pass" @click="showPass = !showPass" type="button" tabindex="-1" :aria-label="showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'" :aria-pressed="showPass">
@@ -204,13 +204,14 @@
             </p>
 
             <div class="form-group" :class="{ focused: focusRecuperar, 'has-error': recuperarError }">
-              <label>Correo electrónico</label>
+              <label for="recuperar-correo">Correo electrónico</label>
               <div class="input-wrap">
                 <svg class="input-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round"
                     d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
                 </svg>
                 <input
+                  id="recuperar-correo"
                   v-model="recuperarEmail"
                   type="email"
                   placeholder="tu@correo.com"

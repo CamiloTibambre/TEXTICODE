@@ -10,7 +10,8 @@
       <div class="sr-only" aria-live="polite" aria-atomic="true">{{ anuncioNormal }}</div>
       <div class="sr-only" aria-live="assertive" aria-atomic="true">{{ anuncioUrgente }}</div>
 
-      <TransitionGroup name="tx-toast" tag="ul" class="tx-toasts__list">
+      <ul class="tx-toasts__list">
+      <TransitionGroup name="tx-toast">
         <li
           v-for="t in toast.items"
           :key="t.id"
@@ -39,6 +40,7 @@
           ></span>
         </li>
       </TransitionGroup>
+      </ul>
     </div>
   </Teleport>
 </template>

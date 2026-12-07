@@ -231,7 +231,7 @@
             <fieldset class="tx-form-section">
               <legend class="tx-form-section__title">Materiales <span class="tx-field__req" aria-hidden="true">*</span></legend>
 
-              <TransitionGroup v-if="form.materiales_seleccionados.length > 0" name="chip" tag="ul" class="chips-wrap" aria-label="Materiales de la orden">
+              <ul v-if="form.materiales_seleccionados.length > 0" class="chips-wrap" aria-label="Materiales de la orden"><TransitionGroup name="chip">
                 <li v-for="(item, idx) in form.materiales_seleccionados" :key="item.Id_Material" class="chip-selected">
                   <span class="chip-nombre">{{ item.Nombre_Material }}</span>
                   <label class="chip-cantidad-wrap">
@@ -243,7 +243,7 @@
                     <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                   </button>
                 </li>
-              </TransitionGroup>
+              </TransitionGroup></ul>
 
               <BaseField :label="form.materiales_seleccionados.length ? 'Agregar otro material' : 'Agregar material'"
                 :error="v.error('materiales')"
@@ -268,7 +268,7 @@
             <fieldset class="tx-form-section">
               <legend class="tx-form-section__title">Operarios y fases</legend>
 
-              <TransitionGroup v-if="form.fases.length > 0" name="chip" tag="ul" class="chips-wrap" aria-label="Fases de la orden">
+              <ul v-if="form.fases.length > 0" class="chips-wrap" aria-label="Fases de la orden"><TransitionGroup name="chip">
                 <li v-for="(f, idx) in form.fases" :key="f.Id_Orden_Operario || `n-${idx}-${f.Id_Operario}`" class="chip-selected chip-fase-item">
                   <span class="chip-nombre">F{{ f.Numero_Fase }} · {{ nombreOperario(f.Id_Operario) }}</span>
                   <span v-if="f.Descripcion_Fase" class="chip-fase-desc">{{ f.Descripcion_Fase }}</span>
@@ -279,7 +279,7 @@
                     <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                   </button>
                 </li>
-              </TransitionGroup>
+              </TransitionGroup></ul>
               <p v-else class="tx-field__hint orden-sin-fases">Sin fases todavía. Cada fase es un paso de producción con su operario.</p>
 
               <div class="fase-add-grid">
