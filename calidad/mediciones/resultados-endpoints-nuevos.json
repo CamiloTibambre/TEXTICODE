@@ -1,0 +1,38 @@
+[
+  {
+    "nombre": "Materiales de todas las órdenes (nuevo)",
+    "ruta": "GET /api/orden-material",
+    "estado": 200,
+    "filas": 1066,
+    "kb": "125.8",
+    "gzip": "gzip",
+    "n": 30,
+    "p50": "8.0",
+    "p95": "10.3",
+    "max": "12.6"
+  },
+  {
+    "nombre": "Fases de todas las órdenes (nuevo)",
+    "ruta": "GET /api/orden-operario",
+    "estado": 200,
+    "filas": 2000,
+    "kb": "635.0",
+    "gzip": "gzip",
+    "n": 30,
+    "p50": "36.2",
+    "p95": "43.9",
+    "max": "44.5"
+  },
+  {
+    "nombre": "Avance de pedidos del cliente (nuevo)",
+    "ruta": "GET /api/orden-operario/cliente/87",
+    "estado": 200,
+    "filas": "100 fases, 53 materiales",
+    "kb": "20.4",
+    "gzip": "gzip",
+    "n": 30,
+    "p50": "5.2",
+    "p95": "13.3",
+    "max": "13.6"
+  }
+]

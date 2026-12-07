@@ -1,0 +1,90 @@
+[
+  {
+    "nombre": "Listado de órdenes",
+    "ruta": "GET /api/ordenes",
+    "estado": 200,
+    "filas": 1000,
+    "kb": "410.5",
+    "n": 30,
+    "p50": "18.8",
+    "p95": "27.9",
+    "max": "32.0"
+  },
+  {
+    "nombre": "Listado de usuarios",
+    "ruta": "GET /api/usuarios",
+    "estado": 200,
+    "filas": 36,
+    "kb": "7.9",
+    "n": 30,
+    "p50": "3.9",
+    "p95": "6.2",
+    "max": "7.3"
+  },
+  {
+    "nombre": "Inventario de materiales",
+    "ruta": "GET /api/materiales",
+    "estado": 200,
+    "filas": 30,
+    "kb": "7.8",
+    "n": 30,
+    "p50": "3.5",
+    "p95": "6.4",
+    "max": "7.0"
+  },
+  {
+    "nombre": "Listado de comprobantes",
+    "ruta": "GET /api/comprobantes",
+    "estado": 200,
+    "filas": 1000,
+    "kb": "308.4",
+    "n": 30,
+    "p50": "12.3",
+    "p95": "18.2",
+    "max": "18.4"
+  },
+  {
+    "nombre": "Ranking de eficiencia",
+    "ruta": "GET /api/eficiencia/operarios",
+    "estado": 200,
+    "filas": 15,
+    "kb": "4.8",
+    "n": 30,
+    "p50": "26.2",
+    "p95": "29.1",
+    "max": "35.1"
+  },
+  {
+    "nombre": "Carga de trabajo",
+    "ruta": "GET /api/carga-trabajo",
+    "estado": 200,
+    "filas": 15,
+    "kb": "3.9",
+    "n": 30,
+    "p50": "8.6",
+    "p95": "10.2",
+    "max": "14.4"
+  },
+  {
+    "nombre": "Asignar material a una orden",
+    "ruta": "POST /api/orden-material",
+    "estado": 201,
+    "filas": "",
+    "kb": "0.0",
+    "n": 30,
+    "p50": "3.9",
+    "p95": "5.8",
+    "max": "6.7"
+  },
+  {
+    "nombre": "Tareas asignadas (operario)",
+    "ruta": "GET /api/orden-operario/operario/106",
+    "estado": 200,
+    "filas": 134,
+    "kb": "92.6",
+    "n": 30,
+    "p50": "15.1",
+    "p95": "20.5",
+    "max": "21.4"
+  }
+]
