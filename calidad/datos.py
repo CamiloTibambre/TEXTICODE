@@ -18,39 +18,41 @@ CARACT = [
 # id, caract, subcaracterística, métrica, fórmula/método, umbral, valor medido, resultado, fuente, RNF
 M = [
  # ---------- Adecuación funcional
- ('M01','AF','Completitud funcional','Requisitos funcionales con prueba automatizada','RF con al menos un caso Jest / RF especificados','≥ 80 %','61 / 75 = 81,3 %','Cumple','Pruebas Jest (BACKEND/__tests__, FRONTEND/tests); Especificación 02.2','—'),
+ ('M01','AF','Completitud funcional','Requisitos funcionales con prueba automatizada','RF con al menos un caso Jest / RF especificados','≥ 80 %','60 / 75 = 80,0 %','Cumple','Pruebas Jest (BACKEND/__tests__, FRONTEND/tests); Especificación 02.2','—'),
  ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','380 / 380 = 100 %','Cumple','Ejecución del 6/12/2026 (sonar/evidencias/jest-*.json)','—'),
+ ('M02b','AF','Corrección funcional','Pantallas que cargan sin errores del API','Pantallas sin respuestas 4xx o 5xx al cargar / pantallas con rol','100 %','14 / 15 = 93,3 %; Pedidos y Entregas pide /api/orden-operario/cliente/:id, ruta que no existe (404)','Parcial','Medición en Chrome con sesión de cada rol (Anexo C)','—'),
  ('M03','AF','Corrección funcional','Suite heredada de pruebas de aislamiento','Casos aprobados / casos ejecutados (node:test, BACKEND/test)','100 %','69 / 81 = 85,2 %','Parcial','Ejecución de node --test test/*.test.js el 6/12/2026','RNF-008'),
  ('M04','AF','Pertinencia funcional','Casos de prueba de aceptación aprobados','Casos aprobados / casos diseñados (QA manual)','100 %','43 / 43 = 100 %','Cumple','Informe QA Texticode, partes 1 a 4','—'),
  # ---------- Eficiencia
  ('M05','EF','Comportamiento temporal','LCP de la pantalla de inicio de sesión, perfil móvil','Mediana de 3 ejecuciones de Lighthouse 12.8 (móvil, red 4G simulada)','< 2,5 s','2,69 s (2,55 – 2,75)','Parcial','Lighthouse sobre la compilación de producción del frontend','RNF-002'),
- ('M06','EF','Comportamiento temporal','Tiempo de respuesta de los listados con 1.000 órdenes','DevTools → Network con datos de prueba','< 2 s','No medido','Sin evidencia','—','RNF-001'),
- ('M07','EF','Comportamiento temporal','Tiempo de respuesta al asignar materiales a una orden','Tiempo del endpoint de RF-031','< 1 s','No medido','Sin evidencia','—','RNF-003'),
+ ('M06','EF','Comportamiento temporal','Tiempo de carga de los listados con 1.000 órdenes','Tiempo en Chrome desde la navegación hasta la última respuesta del API, con 1.000 órdenes de prueba','< 2 s','Producción 7,06 s; Usuarios 0,41 s; Inventario 0,46 s (escritorio)','No cumple','Medición en Chrome con PostgreSQL y 1.000 órdenes (Anexo C)','RNF-001'),
+ ('M07','EF','Comportamiento temporal','Tiempo de respuesta al asignar materiales a una orden','Tiempo de POST /api/orden-material en 30 llamadas (percentiles 50 y 95)','< 1 s','5,4 ms (p50) y 9,0 ms (p95)','Cumple','Medición del API con PostgreSQL y 1.000 órdenes (Anexo C)','RNF-003'),
+ ('M07b','EF','Utilización de recursos','Peticiones al API para cargar una pantalla','Peticiones GET al API hasta que la pantalla queda cargada','≤ 10 por pantalla','14 de 15 pantallas con 0 a 8; Producción hace 1.349 (2 por cada orden activa)','Parcial','Medición en Chrome (Anexo C)','RNF-001'),
  ('M08','EF','Utilización de recursos','Tamaño del JavaScript inicial','Archivo index-*.js comprimido con gzip (vite build)','≤ 100 KB','65,98 KB; vistas cargadas por ruta','Cumple','Compilación con Vite 6 del 6/12/2026','—'),
  ('M09','EF','Comportamiento temporal','Puntaje de rendimiento de Lighthouse (inicio de sesión, móvil)','Mediana de 3 ejecuciones','≥ 90','89 (84 – 92)','Parcial','Lighthouse 12.8','RNF-002'),
  # ---------- Compatibilidad
  ('M10','CO','Interoperabilidad','Integraciones externas verificadas','Integraciones con pruebas aprobadas / integraciones usadas','100 %','Google OAuth, Google Calendar y correo con pruebas aprobadas; la app móvil usa la misma API','Cumple','Pruebas RF-002, RF-044 a RF-047, RF-033, RF-071','—'),
- ('M11','CO','Coexistencia','Navegadores probados','Pruebas de humo en las dos últimas versiones de Chrome, Edge y Firefox y en Android','100 %','Sin registro de pruebas por navegador','Sin evidencia','—','RNF-016'),
+ ('M11','CO','Coexistencia','Navegadores probados','Pantallas que cargan sin errores de JavaScript en cada navegador del RNF','Chrome, Edge, Firefox y Android','Chrome 158 de escritorio y Chrome con perfil Android: 15 / 15 pantallas sin errores de JavaScript; Edge, Firefox y un Android real sin probar','Parcial','Medición en Chrome (Anexo C)','RNF-016'),
  # ---------- Interacción
  ('M12','IN','Inclusividad','Puntaje de accesibilidad de Lighthouse','Lighthouse, perfil móvil','≥ 90','Inicio de sesión 100; página de inicio 93','Cumple','Lighthouse 12.8','—'),
  ('M13','IN','Inclusividad','Bugs de accesibilidad en plantillas','Bugs de SonarQube en reglas Web (ARIA, listas, etiquetas)','0','7 bugs','No cumple','SonarQube 10.7, análisis del 6/12/2026','—'),
  ('M14','IN','Protección contra errores del usuario','Acciones destructivas con confirmación y validación','Pruebas de confirmación y validación aprobadas','100 %','Eliminar, desactivar y cerrar sesión piden confirmación; formularios validan en cliente y servidor','Cumple','Pruebas RF-007, RF-011, RF-021, RF-026, RF-008, RF-019','RNF-005'),
  ('M15','IN','Asistencia al usuario','Documentación de uso por rol','Roles con guía en el manual / roles del sistema','100 %','4 / 4 roles (manual ISO/IEC/IEEE 26514, 31 capturas)','Cumple','Manual de Usuario v1.0','—'),
- ('M16','IN','Operabilidad','Pantallas sin desplazamiento horizontal a 360 px','scrollWidth ≤ 360 px en Chrome con pantalla de 360 × 740','100 % de las pantallas','Las 2 pantallas públicas (inicio y login) sin desplazamiento; las pantallas internas no se midieron','Parcial','Medición con Chrome sin interfaz el 6/12/2026','RNF-014'),
+ ('M16','IN','Operabilidad','Pantallas sin desplazamiento horizontal a 360 px','scrollWidth ≤ 360 px en Chrome con pantalla de 360 × 740','100 % de las pantallas','15 / 15 pantallas (2 públicas y 13 internas de los 4 roles) sin desplazamiento horizontal','Cumple','Medición con Chrome sin interfaz el 6/12/2026 (Anexo C)','RNF-014'),
  ('M17x','IN','Operabilidad','Pantallas de cada rol a un clic del menú lateral','Pantallas con rol en el enrutador que aparecen en el menú lateral / pantallas con rol','100 % (máximo 3 clics)','13 / 13 pantallas a 1 clic; las acciones internas (crear, editar) quedan a 2 clics','Cumple','Inspección de router/index.js y AppSidebar.vue','RNF-015'),
  ('M17','IN','Autodescriptividad','Interfaz y mensajes en español','Revisión de vistas y mensajes de error','100 %','Interfaz y mensajes de error en español','Cumple','Inspección de FRONTEND/src/views y respuestas del API','RNF-013'),
  # ---------- Fiabilidad
  ('M18','FI','Ausencia de fallos','Calificación de confiabilidad de SonarQube','Escala A a E según el bug más grave','A o B','C (7 bugs, todos en el frontend; backend A)','No cumple','SonarQube 10.7','—'),
  ('M19','FI','Disponibilidad','Disponibilidad mensual del servicio','Tiempo en servicio / tiempo total, monitoreando /health','≥ 99 %','Sin monitoreo; el backend corre en el plan gratuito de Render, que se suspende por inactividad','Sin evidencia','—','RNF-019'),
  ('M20','FI','Tolerancia a fallos','Operaciones de inventario atómicas','Rutas con BEGIN/COMMIT/ROLLBACK y pruebas de stock sin descuento parcial','100 %','Transacciones en materiales.js, orden_material.js, orden_operario.js y usuarios.js; pruebas RF-031 aprobadas','Cumple','Revisión de código y pruebas Jest','RNF-020'),
- ('M21','FI','Recuperabilidad','Respaldo y restauración probados','Plan aprobado y evidencia de copia y restauración','Plan + evidencias','Plan v1.1 con RPO 24 h, RTO 4 h y scripts; evidencias de laboratorio pendientes','Parcial','Plan de Respaldo y Recuperación v1.1','RNF-018'),
+ ('M21','FI','Recuperabilidad','Respaldo y restauración probados','Plan aprobado y evidencia de copia y restauración','Plan + evidencias','Plan v1.1 con RPO 24 h, RTO 4 h y scripts; copia y restauración ensayadas en la base de prueba con conteos idénticos; faltan las evidencias sobre la base de producción','Parcial','Plan de Respaldo y Recuperación v1.1; prueba de pg_dump y pg_restore del 6/12/2026 (Anexo C)','RNF-018'),
  # ---------- Seguridad
  ('M22','SE','Resistencia','Vulnerabilidades detectadas por análisis estático','Vulnerabilidades abiertas en SonarQube','0','0','Cumple','SonarQube 10.7','RNF-012'),
  ('M23','SE','Resistencia','Puntos sensibles de seguridad revisados','Hotspots revisados / hotspots detectados','100 %','0 / 18 = 0 %','No cumple','SonarQube 10.7','—'),
  ('M24','SE','Confidencialidad','Contraseñas cifradas','Prueba de almacenamiento con bcrypt','100 %','Pruebas RF-008 y RF-014 confirman hash bcrypt','Cumple','Pruebas Jest del backend','RNF-004'),
  ('M25','SE','Autenticidad','Política de contraseña validada en el servidor','Contraseñas débiles rechazadas por el API','100 %','4 / 4 contraseñas débiles rechazadas','Cumple','Prueba RF-006 del backend','RNF-005'),
  ('M26','SE','Autenticidad','Vencimiento de sesión y corte de acceso','JWT_EXPIRES y prueba con usuario desactivado','8 h','8 h por defecto; el usuario desactivado recibe 403','Cumple','config/env.js; prueba RF-011','RNF-006'),
- ('M27','SE','Resistencia','Límite de intentos de inicio de sesión','Configuración del middleware rateLimit','10 por cuenta y 50 por IP cada 15 min','10 por cuenta y 50 por IP cada 15 min','Cumple','BACKEND/middleware/rateLimit.js','RNF-007'),
+ ('M27','SE','Resistencia','Límite de intentos de inicio de sesión','Configuración del middleware rateLimit','10 por cuenta y 50 por IP cada 15 min','10 por cuenta y 50 por IP cada 15 min; en la prueba, el intento 11 responde 429','Cumple','BACKEND/middleware/rateLimit.js; prueba de 12 intentos del 6/12/2026 (Anexo C)','RNF-007'),
  ('M28','SE','Confidencialidad','Aislamiento entre empresas','Pruebas de acceso a datos de otra empresa aprobadas','100 %','Pruebas Jest de aislamiento aprobadas; 4 suites específicas de aislamiento 39 / 39','Cumple','Jest y BACKEND/test/*-aislamiento.test.js','RNF-008'),
  ('M29','SE','Integridad','Permisos por rol en el servidor','Peticiones sin permiso que responden 403 sin modificar datos','100 %','Todas las pruebas de RF-005 aprobadas en backend y frontend','Cumple','Pruebas RF-005','RNF-009'),
  ('M30','SE','Autenticidad','Enlaces de recuperación de un solo uso y 1 h','Revisión de código y prueba del token','1 h, un uso','60 min y validación previa del token','Cumple','routes/auth.route.js; prueba RF-006','RNF-010'),
@@ -75,6 +77,7 @@ M = [
 ]
 
 # Numeración automática M01..Mnn en el orden de la lista
+CLAVE = {m[0]: f'M{i+1:02d}' for i, m in enumerate(M)}
 M = [(f'M{i+1:02d}',)+m[1:] for i, m in enumerate(M)]
 
 def puntajes():

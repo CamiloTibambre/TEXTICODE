@@ -1,0 +1,13 @@
+1 401 {"error":"Credenciales incorrectas."}
+2 401 {"error":"Credenciales incorrectas."}
+3 401 {"error":"Credenciales incorrectas."}
+4 401 {"error":"Credenciales incorrectas."}
+5 401 {"error":"Credenciales incorrectas."}
+6 401 {"error":"Credenciales incorrectas."}
+7 401 {"error":"Credenciales incorrectas."}
+8 401 {"error":"Credenciales incorrectas."}
+9 401 {"error":"Credenciales incorrectas."}
+10 401 {"error":"Credenciales incorrectas."}
+11 429 {"error":"Demasiados intentos. Intenta de nuevo más tarde.","mensaje":"Demasiados intento
+12 429 {"error":"Demasiados intentos. Intenta de nuevo más tarde.","mensaje":"Demasiados intento
+correcta tras bloqueo: 429
