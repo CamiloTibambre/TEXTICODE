@@ -5,6 +5,26 @@ const router = Router()
 
 // La empresa operativa proviene de req.auth; body, query y params no pueden sustituirla.
 
+// GET materiales de todas las órdenes de la empresa (pantalla de Producción).
+// Una sola consulta en lugar de una petición por orden (defecto D1 del modelo de calidad).
+router.get('/', async (req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT om.*, m."Nombre_Material", m."Unidad"
+      FROM orden_material om
+      INNER JOIN material m
+        ON om."Id_Producto" = m."Id_Material"
+       AND m."Id_Empresa" = om."Id_Empresa"
+      WHERE om."Id_Empresa" = $1
+      ORDER BY om."Id_Orden" ASC
+    `, [req.auth.empresaId])
+    res.json(rows)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Error interno del servidor.' })
+  }
+})
+
 // GET todos los materiales de una orden
 router.get('/orden/:idOrden', async (req, res) => {
   try {

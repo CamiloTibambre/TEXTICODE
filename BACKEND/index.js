@@ -1,5 +1,6 @@
 import express from 'express'
 import cors from 'cors'
+import compression from 'compression'
 import http from 'http'
 import { env, validateEnv } from './config/env.js'
 import { requireAuth } from './middleware/auth.js'
@@ -45,6 +46,9 @@ app.use(cors({
   origin: allowedOrigins,
 }))
 app.use(express.json({ limit: '10mb' }))
+// Comprime las respuestas (gzip): la lista de órdenes pasa de ~400 KB a ~16 KB,
+// lo que importa en celulares con datos móviles (modelo de calidad, defecto D1).
+app.use(compression())
 
 // Detrás de un proxy (Render, Nginx...) define TRUST_PROXY para que req.ip sea la IP real del cliente.
 if (process.env.TRUST_PROXY) {

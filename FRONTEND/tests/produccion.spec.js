@@ -14,6 +14,7 @@ jest.mock('../src/services/api', () => ({
   getUsuarios: jest.fn(), getMateriales: jest.fn(),
   getMaterialesDeOrden: jest.fn(), agregarMaterialOrden: jest.fn(), eliminarMaterialOrden: jest.fn(),
   getFasesDeOrden: jest.fn(), crearFaseOperario: jest.fn(), eliminarFaseOperario: jest.fn(),
+  getMaterialesDeTodasLasOrdenes: jest.fn(), getFasesDeTodasLasOrdenes: jest.fn(),
   crearComprobante: jest.fn(),
 }))
 
@@ -57,6 +58,13 @@ beforeEach(() => {
   api.getMateriales.mockResolvedValue(MATERIALES)
   api.getMaterialesDeOrden.mockImplementation(async id => (id === 40 ? MATS_40 : []))
   api.getFasesDeOrden.mockImplementation(async id => (id === 40 ? FASES_40 : []))
+  // La lista pide materiales y fases en bloque; se arman a partir de los datos por orden
+  // para que cada prueba pueda seguir cambiando solo los de una orden.
+  const enBloque = obtener => async () => (await Promise.all(
+    ((await api.getOrdenes()) || []).map(async o => ((await obtener(o.Id_Orden)) || []).map(x => ({ Id_Orden: o.Id_Orden, ...x })))
+  )).flat()
+  api.getMaterialesDeTodasLasOrdenes.mockImplementation(enBloque(id => api.getMaterialesDeOrden(id)))
+  api.getFasesDeTodasLasOrdenes.mockImplementation(enBloque(id => api.getFasesDeOrden(id)))
   for (const fn of ['crearOrden', 'actualizarOrden', 'eliminarOrden', 'agregarMaterialOrden', 'eliminarMaterialOrden', 'crearFaseOperario', 'eliminarFaseOperario', 'crearComprobante'])
     api[fn].mockResolvedValue({})
   api.crearOrden.mockResolvedValue({ Id_Orden: 50 })
@@ -352,5 +360,18 @@ describe('RF-034 · Ver estadísticas de producción', () => {
     const { wrapper } = await montar()
     expect(Object.fromEntries(wrapper.vm.kpis.map(k => [k.label, k.valor])))
       .toEqual({ 'Total órdenes': 4, 'En proceso': 2, Completadas: 1, Retrasadas: 1 })
+  })
+})
+
+// ─────────────────────────────────────────────────────────────
+// Defecto D1 del modelo de calidad: con 1.000 órdenes la lista hacía más de 1.300 peticiones.
+describe('RF-028 · Carga en bloque de la lista de órdenes', () => {
+  test('pide materiales y fases de todas las órdenes con una petición cada uno, no una por orden', async () => {
+    const { wrapper } = await montar()
+
+    expect(api.getMaterialesDeTodasLasOrdenes).toHaveBeenCalledTimes(1)
+    expect(api.getFasesDeTodasLasOrdenes).toHaveBeenCalledTimes(1)
+    const tarjeta = wrapper.findAll('.orden-card').find(c => c.text().includes('ORD-040'))
+    expect(tarjeta.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('1 de 2 fases completadas')
   })
 })

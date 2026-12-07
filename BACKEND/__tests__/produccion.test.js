@@ -351,3 +351,44 @@ describe('RF-034 · Ver estadísticas de producción', () => {
     expect(conteo).toEqual({ 'En Proceso': 1, Completada: 2, Retrasada: 1 })
   })
 })
+
+// ─────────────────────────────────────────────────────────────
+// Defecto D1 del modelo de calidad: la pantalla de Producción pedía materiales y fases
+// orden por orden. Ahora los pide en bloque, siempre filtrados por la empresa de la sesión.
+describe('RF-028 · Carga en bloque de materiales y fases', () => {
+  test('devuelve los materiales de todas las órdenes de la empresa en una sola consulta', async () => {
+    db.cuando('WHERE om."Id_Empresa" = $1', [
+      { Id_Orden: 40, Id_Producto: 1, Cantidad_Usada: 30, Nombre_Material: 'Tela Oxford azul', Unidad: 'metros' },
+      { Id_Orden: 41, Id_Producto: 2, Cantidad_Usada: 12, Nombre_Material: 'Botones nácar', Unidad: 'unidades' },
+    ])
+    const res = await request(app).get('/api/orden-material').set('Authorization', tokenAdmin)
+
+    expect(res.status).toBe(200)
+    expect(res.body.map(m => m.Id_Orden)).toEqual([40, 41])
+    expect(db.paramsDe('WHERE om."Id_Empresa" = $1')).toEqual([1])
+  })
+
+  test('devuelve las fases de todas las órdenes de la empresa con su operario', async () => {
+    db.cuando('WHERE oo."Id_Empresa" = $1', [
+      { Id_Orden: 40, Numero_Fase: 1, Descripcion_Fase: 'Corte', Nombre_Operario: 'Oscar Operario', Estado_Fase: 'Completada' },
+      { Id_Orden: 40, Numero_Fase: 2, Descripcion_Fase: 'Costura', Nombre_Operario: 'Olga Operaria', Estado_Fase: 'En Proceso' },
+    ])
+    const res = await request(app).get('/api/orden-operario').set('Authorization', tokenAdmin)
+
+    expect(res.status).toBe(200)
+    expect(res.body).toHaveLength(2)
+    expect(res.body[0]).toEqual(expect.objectContaining({ Id_Orden: 40, Numero_Fase: 1, Nombre_Operario: 'Oscar Operario' }))
+    expect(db.paramsDe('WHERE oo."Id_Empresa" = $1')).toEqual([1])
+  })
+
+  test('un operario no puede pedir las fases ni los materiales de todas las órdenes (403)', async () => {
+    const tokenOperario = iniciarSesionComo(db, 'operario')
+    const fases = await request(app).get('/api/orden-operario').set('Authorization', tokenOperario)
+    const materiales = await request(app).get('/api/orden-material').set('Authorization', tokenOperario)
+
+    expect(fases.status).toBe(403)
+    expect(materiales.status).toBe(403)
+    expect(db.ejecuto('WHERE oo."Id_Empresa" = $1')).toBe(false)
+    expect(db.ejecuto('WHERE om."Id_Empresa" = $1')).toBe(false)
+  })
+})
