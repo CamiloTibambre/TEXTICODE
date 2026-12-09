@@ -8,9 +8,9 @@
 | **Integrantes** | Kevin Stevan Wagner Montenegro · Andrés Felipe Lancheros · Camilo Andrés Tibambre · Kevin Andrés Castro |
 | **Responsable técnico** | Kevin Wagner |
 | **Docente** | Ing. Edwin Marín |
-| **Fecha de preparación** | 29 de octubre de 2026 (v1.1: 4 de noviembre de 2026) |
-| **Versión** | 1.1 |
-| **Estado** | En revisión (pendiente: evidencias del Laboratorio 1, Laboratorio 2 y simulacro) |
+| **Fecha de preparación** | 29 de octubre de 2026 (v1.1: 4 de noviembre de 2026; v1.2: 8 de diciembre de 2026) |
+| **Versión** | 1.2 |
+| **Estado** | En revisión (Laboratorios 1 y 2 ejecutados el 08/12/2026; pendiente: simulacro en clase) |
 | **Documento de referencia** | Guía de aprendizaje "Plan de Respaldo y Recuperación de Datos" (modelo `02.6_Plan_Respaldo_Datos.md`, sistema EBS) |
 
 > **Cómo leer este documento.** Los datos de la base (tablas, filas, tamaño, versión, políticas, triggers) son **reales**, consultados en modo solo lectura el 29/10/2026 sobre el proyecto Supabase de Texticode. Los campos marcados **[COMPLETAR]** son evidencias que el equipo debe llenar al ejecutar los laboratorios y el simulacro (tiempos medidos, capturas, huellas SHA-256). No se publican aquí la referencia del proyecto, la URL, contraseñas ni datos personales.
@@ -26,8 +26,8 @@ Texticode es una aplicación **multiempresa** para talleres de confección: un s
 | Componente | Tecnología | Dónde vive | Qué contiene |
 |---|---|---|---|
 | Base de datos | PostgreSQL **17.6** (Supabase, región us-west-1) | Nube Supabase (plan Free) | **Todos los datos del negocio** |
-| Backend | Node.js + Express, conexión directa con `pg.Pool` (`DATABASE_URL`) | Docker en el equipo del responsable técnico | Lógica, JWT, integraciones (SendGrid, Google Calendar) |
-| Frontend web | Vue 3 + Vite | Vercel (despliegue oficial) | Sin datos propios |
+| Backend | Node.js + Express, conexión directa con `pg.Pool` (`DATABASE_URL`) | Render, plan gratuito (`api.texticode.com`) | Lógica, JWT, integraciones (Resend, Google Calendar) |
+| Frontend web | Vue 3 + Vite | Cloudflare Workers (`texticode.com`) | Sin datos propios |
 | App móvil | Flutter (`texticode_mobile`) | Dispositivos de prueba | Solo el JWT en `flutter_secure_storage` |
 | Código fuente | Git | GitHub (`CamiloTibambre/TEXTICODE`) | Código, scripts SQL de migración en `DATABASE/` |
 
@@ -53,6 +53,8 @@ Texticode es una aplicación **multiempresa** para talleres de confección: un s
 | | **Total** | **427** | **≈ 1,07 MB** | |
 
 Otros objetos que el respaldo debe conservar: **5 tipos ENUM** (`estado_usuario`, `estado_orden`, `prioridad_orden`, `dificultad_orden`, `estado_comprobante`), **10 secuencias**, **41 índices**, **2 funciones** (`actualizar_ordenes_retrasadas`, `set_orden_operario_updated_at`), **1 trigger** (`trg_orden_operario_updated_at`), **1 política RLS** (lectura en `rol`), llaves foráneas simples y **compuestas por empresa** (`Id_X`, `Id_Empresa`), y restricciones `CHECK`.
+
+> **Actualización 08/12/2026.** En los laboratorios la base tenía **16 tablas y 684 filas**: se sumó `google_calendar_events` (177 filas, sincronización automática con Google Calendar). El esquema del repositorio define 17 tablas, pero `email_envio` **no existía en producción** (hallazgo H1, sección 7.6); se creó ese mismo día, así que desde el siguiente respaldo son **17 tablas**. El conteo de los laboratorios está en 7.2.
 
 Tamaño total de la base (`pg_database_size`): **12 MB** (incluye los esquemas internos de Supabase; los datos propios ocupan ≈ 1,07 MB).
 
@@ -84,7 +86,7 @@ Garantizar que la información de producción, inventario, entregas y usuarios d
 **Incluye:**
 
 - Base de datos PostgreSQL completa del esquema `public`: estructura (tablas, tipos, secuencias, índices, funciones, triggers, políticas, restricciones) y datos de las 15 tablas.
-- Configuración necesaria para volver a operar: plantilla `.env.example` del backend (sin valores), `docker-compose.yml` y la lista de variables de entorno de Vercel (solo nombres).
+- Configuración necesaria para volver a operar: plantilla `.env.example` del backend (sin valores), `docker-compose.yml` y la lista de variables de entorno de Render y Cloudflare (solo nombres).
 - Código fuente y scripts SQL de migración (protegidos por GitHub, Nivel 5).
 
 **No incluye:**
@@ -137,8 +139,8 @@ Cumplimiento: **3 copias** (producción + local + Drive), **2 tipos** de almacen
 |---|---|---|---|---|
 | Base de datos (datos + estructura) | Supabase (disco, red, hardware) | **Equipo Texticode** (plan Free = Supabase **no** hace respaldos) | 2 veces al día + manual antes de cambios | Semanal (huella + conteos) y mensual (restauración) |
 | Código fuente y migraciones SQL | GitHub | GitHub (historial Git) + clones de cada integrante | Cada `push` | En cada PR |
-| Frontend desplegado | Vercel | Vercel (historial de despliegues) | Cada despliegue | Al desplegar |
-| Backend (imagen Docker / configuración) | Equipo Texticode | Repo GitHub (`docker-compose.yml`, `Dockerfile`) | Cada `push` | Mensual (levantar desde cero) |
+| Frontend desplegado | Cloudflare | Cloudflare (versiones del Worker) + repo GitHub | Cada despliegue | Al desplegar |
+| Backend (servicio y configuración) | Render (infraestructura) · Equipo Texticode (variables) | Repo GitHub (código) + historial de despliegues de Render | Cada `push` a `main` | Mensual (levantar desde cero en local) |
 | Secretos (`.env`) | Equipo Texticode | Gestor de contraseñas compartido del equipo | Cada rotación | Trimestral |
 | Copias en Google Drive | Google | Equipo Texticode | Semanal / mensual / anual | Mensual (descarga real y comparación de huella) |
 
@@ -188,7 +190,7 @@ Defensa en profundidad con 5 niveles. Si un nivel falla, el siguiente protege.
 
 Comando base: `pg_dump --schema=public --no-owner --no-privileges -Fc`
 
-- **Las 15 tablas** con sus datos: `empresa`, `empresa_config`, `rol`, `usuario` (incluye hashes bcrypt), `usuario_empresa`, `material`, `material_movimiento`, `orden_produccion`, `orden_material`, `orden_operario`, `usuario_orden`, `comprobantes`, `observacion_operario`, `google_calendar_tokens`, `tokens_recuperacion`.
+- **Las 16 tablas de producción** con sus datos: `empresa`, `empresa_config`, `rol`, `usuario` (incluye hashes bcrypt), `usuario_empresa`, `material`, `material_movimiento`, `orden_produccion`, `orden_material`, `orden_operario`, `usuario_orden`, `comprobantes`, `observacion_operario`, `google_calendar_tokens`, `google_calendar_events`, `tokens_recuperacion`. Desde el 08/12/2026 se suma `email_envio` (17 tablas), creada al corregir el hallazgo H1.
 - **Estructura:** 5 tipos ENUM, 10 secuencias (con su valor actual), 41 índices, llaves primarias, foráneas simples y compuestas, `CHECK`, funciones `actualizar_ordenes_retrasadas` y `set_orden_operario_updated_at`, trigger `trg_orden_operario_updated_at`, la política RLS de `rol` y el estado `ENABLE ROW LEVEL SECURITY` de cada tabla.
 - **No incluye** `auth.users` (vacío, no se usa) ni Storage (sin buckets).
 
@@ -311,22 +313,35 @@ time pg_dump "$DB_URL" --schema=public --no-owner --no-privileges -Fc \
 sha256sum "texticode_$FECHA.dump" > "texticode_$FECHA.sha256"
 
 ls -lh "texticode_$FECHA.dump"
-pg_restore --list "texticode_$FECHA.dump" | grep -c "TABLE DATA"    # debe dar 15
+pg_restore --list "texticode_$FECHA.dump" | grep -c "TABLE DATA"    # debe dar 17
 pg_restore --list "texticode_$FECHA.dump" | head -40
 ```
 
-**Evidencia del Laboratorio 1** *(llenar al ejecutar)*:
+**Cómo se ejecutó (08/12/2026).** Sin instalar el cliente de PostgreSQL: los mismos comandos corren en un contenedor `postgres:17` con el script `DATABASE/respaldo/lab1_respaldo.sh`, que además ejecuta el Anexo A y el Anexo B sobre producción. La cadena del *Session pooler* se carga solo en la memoria de la terminal y nunca se escribe en un archivo:
+
+```powershell
+$env:DB_URL = Read-Host "Pega la cadena"      # pegar la cadena cuando la pida
+docker run --rm -e DB_URL -e TZ=America/Bogota -v C:\texticode-backups:/backups `
+  -v ${PWD}\DATABASE\respaldo:/scripts postgres:17 bash /scripts/lab1_respaldo.sh
+Remove-Item Env:DB_URL
+```
+
+**Evidencia del Laboratorio 1:**
 
 | Dato | Resultado |
 |---|---|
-| Fecha y hora | [COMPLETAR] |
-| Ejecutado por / leído por | [COMPLETAR] / [COMPLETAR] |
-| Versión de `pg_dump` (`pg_dump --version`) | [COMPLETAR] |
-| Tamaño del `.dump` | [COMPLETAR] KB |
-| Tiempo (`real` de `time`) | [COMPLETAR] s |
-| Entradas `TABLE DATA` en `--list` | [COMPLETAR] (esperado: 15) |
-| Huella SHA-256 (primeros 16 caracteres) | [COMPLETAR] |
-| Captura de la terminal | [COMPLETAR: insertar imagen] |
+| Fecha y hora | 08/12/2026 22:48:08 (hora de Bogotá) |
+| Ejecutado por | Kevin Wagner |
+| Versión de `pg_dump` (`pg_dump --version`) | 17.11 (contenedor `postgres:17`); servidor 17.6, compatible |
+| Archivo | `texticode_diario_2026-12-08_22-48.dump` |
+| Tamaño del `.dump` | 92,1 KB (94.266 bytes) |
+| Tiempo (`real` de `time`) | 20,7 s |
+| Entradas `TABLE DATA` en `--list` | **16** (todas las tablas de producción; ver hallazgo H1) |
+| Objetos en el respaldo | 1 política RLS, 1 trigger y 2 funciones |
+| Huella SHA-256 (primeros 16 caracteres) | `f347128301702fe4` |
+| Anexo A en producción | 16 tablas, **684 filas** (detalle en 7.2) |
+| Anexo B en producción | Todo en 0, salvo `usuario_sin_empresa` = 1 (superadministrador, esperado); secuencia de órdenes 201 > id máximo 198 |
+| Captura de la terminal | `evidencias_laboratorios/Lab1_respaldo_produccion.png` |
 
 ### 6.3 Actividad "Encuentra el error" — script `curl` + JSON del plan EBS
 
@@ -400,7 +415,7 @@ TAMANO=$(stat -c %s "$DESTINO/$ARCHIVO")
 [ "$TAMANO" -ge "$TAMANO_MINIMO" ] || fallo "Dump sospechosamente pequeño: $TAMANO bytes"
 
 TABLAS=$(pg_restore --list "$DESTINO/$ARCHIVO" 2>/dev/null | grep -c "TABLE DATA" || true)
-[ "$TABLAS" -ge 15 ] || [ "$TIPO" = "anual" ] || fallo "Solo $TABLAS tablas con datos (esperadas 15)"
+[ "$TABLAS" -ge 17 ] || [ "$TIPO" = "anual" ] || fallo "Solo $TABLAS tablas con datos (esperadas 17)"
 
 ( cd "$DESTINO" && sha256sum "$ARCHIVO" > "${ARCHIVO%.dump}.sha256" )
 HUELLA=$(cut -c1-16 "$DESTINO/${ARCHIVO%.dump}.sha256")
@@ -457,7 +472,7 @@ Luego, en la pestaña *Configuración* de cada tarea, marcar **"Ejecutar la tare
 Aplica antes de: ejecutar un script de `DATABASE/` (migraciones), `ALTER TABLE`, `UPDATE`/`DELETE` sin la interfaz, importaciones masivas o cambios en funciones/triggers.
 
 1. Avisar en el grupo del equipo: qué cambio, quién lo hace y a qué hora.
-2. Ejecutar `./backup.sh precambio` y confirmar en el log la línea `OK` con tamaño y 15 tablas.
+2. Ejecutar `./backup.sh precambio` y confirmar en el log la línea `OK` con tamaño y 17 tablas.
 3. Verificar la huella: `cd /c/texticode-backups/precambio && sha256sum -c texticode_precambio_*.sha256`.
 4. Guardar los conteos actuales (Anexo A) en `precambio/conteos_FECHA.txt`.
 5. **Ensayar el cambio** primero en Docker local restaurando ese mismo dump (Escenario 2, pasos 3–4).
@@ -477,18 +492,21 @@ Aplica antes de: ejecutar un script de `DATABASE/` (migraciones), `ALTER TABLE`,
 | **Proyecto Supabase de prueba** (copia en otra cuenta, vacío antes de cada prueba) | Laboratorio 2 y simulacro: restaurar en la nube y conectar el backend |
 | **Producción** | Solo después de verificar en uno de los dos anteriores |
 
-### 7.2 Conteo de referencia (producción, 29/10/2026)
+### 7.2 Conteo de referencia (producción, 08/12/2026 22:48)
 
 | Tabla | Filas | | Tabla | Filas |
 |---|---:|---|---|---:|
-| orden_material | 103 | | google_calendar_tokens | 11 |
-| material_movimiento | 60 | | tokens_recuperacion | 6 |
-| orden_operario | 52 | | empresa | 5 |
-| orden_produccion | 51 | | empresa_config | 5 |
-| comprobantes | 37 | | rol | 4 |
-| usuario | 32 | | observacion_operario | 4 |
-| usuario_empresa | 31 | | usuario_orden | 0 |
-| material | 26 | | **TOTAL** | **427** |
+| google_calendar_events | 177 | | google_calendar_tokens | 7 |
+| orden_material | 113 | | empresa | 6 |
+| material_movimiento | 96 | | empresa_config | 6 |
+| orden_operario | 66 | | tokens_recuperacion | 6 |
+| orden_produccion | 55 | | observacion_operario | 4 |
+| comprobantes | 41 | | rol | 4 |
+| usuario | 36 | | usuario_orden | 0 |
+| usuario_empresa | 35 | | | |
+| material | 32 | | **TOTAL (16 tablas)** | **684** |
+
+El conteo del 29/10/2026 era de 15 tablas y 427 filas. La diferencia es uso normal del sistema más la tabla nueva `google_calendar_events`.
 
 > Antes de cada prueba se vuelve a ejecutar el Anexo A en producción, porque los números cambian con el uso.
 
@@ -516,37 +534,59 @@ Aplica antes de: ejecutar un script de `DATABASE/` (migraciones), `ALTER TABLE`,
 
     Si el proyecto de prueba no está vacío: agregar `--clean --if-exists` (solo en prueba).
 
-4. Ejecutar el **Anexo A** en el proyecto de prueba. Los 15 conteos deben coincidir con el paso 1.
+4. Ejecutar el **Anexo A** en el proyecto de prueba. Los conteos de todas las tablas (17) deben coincidir con el paso 1.
 5. Ejecutar el **Anexo B** (validación). Todas las consultas deben devolver 0, salvo `usuario_sin_empresa` = 1 (el superadministrador, que no pertenece a ninguna empresa por diseño).
 6. Revisar en el panel que llegaron la política RLS de `rol` (*Authentication → Policies*), el trigger `trg_orden_operario_updated_at` (*Database → Triggers*) y las 2 funciones (*Database → Functions*).
 7. Prueba funcional: cambiar `DATABASE_URL` del backend local al proyecto de prueba, `docker compose up -d --build backend`, iniciar sesión en la web con un usuario de prueba y abrir Producción e Inventario.
 8. **Detener el cronómetro.** Ese es el RTO real del Escenario 3.
 
-**Variante en Docker local** (ensayo de 2 minutos):
+**Variante en Docker local (la que se usó en el Laboratorio 2 del 08/12/2026).** Un PostgreSQL limpio no tiene los roles ni el esquema `auth` de Supabase, que la política RLS de `rol` puede mencionar; el script crea esos objetos vacíos antes de restaurar (`stubs_supabase.sql`, solo para Docker, nunca en Supabase). Todo el procedimiento de los pasos 2 a 6 está en `DATABASE/respaldo/lab2_restaurar.sh`:
 
-```bash
-docker run -d --name texticode-restore -e POSTGRES_PASSWORD=prueba -p 5440:5432 postgres:17
-sleep 5
-pg_restore -l texticode_diario_FECHA.dump \
-  | grep -vE " SCHEMA - public | COMMENT - SCHEMA public " > lista.toc
-pg_restore -d "postgresql://postgres:prueba@localhost:5440/postgres" \
-           --no-owner --no-privileges --exit-on-error -L lista.toc texticode_diario_FECHA.dump
-psql "postgresql://postgres:prueba@localhost:5440/postgres" -f anexo_a_conteos.sql
-docker rm -f texticode-restore        # al terminar
+```powershell
+# Hora de inicio = inicio del RTO
+docker run -d --name texticode-restore -e POSTGRES_PASSWORD=prueba -e TZ=America/Bogota -p 5440:5432 `
+  -v C:\texticode-backups:/backups -v ${PWD}\DATABASE\respaldo:/scripts postgres:17
+docker exec texticode-restore bash /scripts/lab2_restaurar.sh
+
+# Prueba funcional: ANTES detener el backend de desarrollo, que ocupa el puerto 3001 (hallazgo H3)
+docker stop texticode-backend
+cd BACKEND
+$env:DATABASE_URL = "postgresql://postgres:prueba@localhost:5440/postgres"
+$env:RESEND_API_KEY = "desactivado-lab2"         # que la copia no envíe correos
+$env:GOOGLE_CLIENT_SECRET = "desactivado-lab2"   # ni sincronice Google Calendar
+npm run dev                                      # y en otra terminal: cd FRONTEND; npm run dev
+
+# Al terminar
+docker rm -f texticode-restore
+docker start texticode-backend
 ```
 
-**Evidencia del Laboratorio 2** *(llenar)*:
+En la consola del backend debe aparecer `base "postgres"` (la copia), no `texticode` (la base de desarrollo).
+
+**Evidencia del Laboratorio 2** (08/12/2026, variante en Docker local; la restauración sobre un proyecto Supabase de prueba queda para el simulacro):
 
 | Dato | Resultado |
 |---|---|
-| Respaldo usado (nombre y huella) | [COMPLETAR] |
-| Huella verificada (`OK`) | [COMPLETAR] |
-| Conteo producción = conteo prueba (15/15) | [COMPLETAR] |
-| Avisos de `pg_restore` y su explicación | [COMPLETAR] (ver nota) |
-| Política, trigger y funciones presentes | [COMPLETAR] |
-| Login funcional contra la BD restaurada | [COMPLETAR] |
-| **RTO real medido** | **[COMPLETAR] min** (compromiso: 240 min) |
-| Capturas | [COMPLETAR] |
+| Respaldo usado (nombre y huella) | `texticode_diario_2026-12-08_22-48.dump` · `f347128301702fe4` |
+| Huella verificada (`OK`) | **OK** (`sha256sum -c`, 22:50:33) |
+| Conteo producción = conteo prueba | **16 / 16 tablas iguales**, 684 filas |
+| Avisos de `pg_restore` y su explicación | Ninguno: código de salida 0 con `--exit-on-error`. `CREATE SCHEMA public` se filtró con `lista.toc` y los objetos de Supabase se crearon antes con `stubs_supabase.sql` |
+| Tiempo de `pg_restore` | 0,38 s (restauración técnica completa, con Anexos A y B: 2 s) |
+| Anexo B en la copia | Igual que en producción: todo en 0, salvo el superadministrador |
+| Política, trigger y funciones presentes | Sí: política *Enable read access for all users* en `rol`, trigger `trg_orden_operario_updated_at`, funciones `actualizar_ordenes_retrasadas` y `set_orden_operario_updated_at` |
+| Login funcional contra la BD restaurada | **Sí.** Backend local conectado a la copia; el administrador de una empresa inició sesión y vio Producción (53 órdenes) e Inventario (25 materiales), cifras coherentes con el respaldo (55 órdenes y 32 materiales de todas las empresas) |
+| **RTO real medido** | **≈ 9 min** (22:50:33 a 22:59), contra un compromiso de 240 min. Incluye unos 5 min perdidos por el hallazgo H3 |
+| Capturas | `evidencias_laboratorios/Lab2_restauracion_1.png`, `Lab2_restauracion_2.png`, `Lab2_prueba_funcional_produccion.png` y `Lab2_prueba_funcional_inventario.png` |
+
+### 7.6 Hallazgos de los laboratorios (08/12/2026)
+
+| ID | Hallazgo | Acción | Estado |
+|---|---|---|---|
+| H1 | La tabla `email_envio` **no existe en producción**: la migración `MIGRACION_EMAIL_ENVIO.sql` nunca se aplicó en Supabase. Los correos sí salen (el registro falla en silencio), pero no quedan registrados y las estadísticas de correo del superadministrador no funcionan | Se ejecutó `MIGRACION_EMAIL_ENVIO.sql` en el editor SQL de Supabase con RLS activado y sin políticas (las claves públicas no la ven; el backend se conecta como dueño de la tabla y sí escribe). Desde el próximo respaldo deben salir 17 tablas | **Corregido** (08/12/2026) |
+| H2 | El Anexo A tenía una lista fija de tablas: no contaba `google_calendar_events` (177 filas) y falló al buscar `email_envio` | El Anexo A ahora cuenta automáticamente todas las tablas que existan en el esquema `public` | Corregido |
+| H3 | Durante la prueba funcional, el backend de desarrollo en Docker (`texticode-backend`) ocupaba el puerto 3001 y la web le hablaba a él (62 órdenes de la base de desarrollo) en lugar de a la copia. Se detectó porque las cifras no cuadraban con el respaldo | Paso agregado: `docker stop texticode-backend` antes de la prueba funcional y revisar que la consola diga `base "postgres"` | Corregido en el procedimiento |
+| H4 | Al cargar la cadena de conexión con `Read-Host` se escribió la cadena dentro del mensaje de la pregunta, y la contraseña de la base quedó visible en pantalla | Cambiar la contraseña de la base en Supabase y, enseguida, actualizar `DATABASE_URL` en Render (si no se actualiza Render, la API deja de conectarse en su siguiente reinicio). Regla: el mensaje de `Read-Host` es fijo y la cadena se pega después | Pendiente |
+| H5 | El plan describía el frontend en Vercel y el backend en Docker local; la producción actual está en Cloudflare y Render | Se actualizaron la sección 0, la tabla de responsabilidad y los escenarios 3 y 4 | Corregido |
 
 > **Avisos de `pg_restore`:** el aviso *schema "public" already exists* es **inofensivo** (Supabase y PostgreSQL ya crean ese esquema), pero con `--exit-on-error` detiene la restauración; por eso se filtra con `-L lista.toc`. Este comportamiento se **comprobó** en la prueba de 9.4: sin el filtro, `pg_restore` se detuvo en `CREATE SCHEMA public` y no restauró ninguna tabla. Son **importantes** y obligan a repetir: errores en `CREATE TABLE`, `CREATE TYPE`, `COPY` o `ADD CONSTRAINT` (llaves foráneas), porque indican estructura o datos incompletos. Sin `--exit-on-error`, `pg_restore` termina con *"errors ignored on restore: N"*: si N es mayor que el número de avisos inofensivos, la restauración **no sirve**.
 
@@ -556,7 +596,7 @@ docker rm -f texticode-restore        # al terminar
 |---|---|---|
 | 1 | `CREATE POLICY "readonly" ... FOR ALL USING (false)` | Las políticas **permisivas se combinan con OR**: si ya existía una política que permite editar, `true OR false = true` y la nueva **no bloquea nada**. Para restringir habría que crearla `AS RESTRICTIVE` (las restrictivas se combinan con AND). Además `FOR ALL` incluye `SELECT`, así que una restrictiva con `USING (false)` dejaría la tabla **sin acceso**, no "solo lectura". Y en Texticode ni siquiera aplicaría: el backend entra con `pg` como `postgres`, que **ignora RLS**. Solo lectura correcto: `REVOKE INSERT, UPDATE, DELETE ON material FROM <rol_del_backend>;` (si el backend usa un rol dedicado) o activar el **modo mantenimiento** del backend. |
 | 2 | `TRUNCATE TABLE productos CASCADE` | Vacía también **todas** las tablas con llave foránea hacia `productos` (`detalles_factura`, `movimientos_inventario`) y, en cadena, las que apunten a esas. En Texticode el equivalente `TRUNCATE material CASCADE` sería catastrófico: vaciaría `material_movimiento`, `orden_material` y `orden_produccion` (FK `fk_op_material`), y por cascada `orden_operario`, `comprobantes`, `observacion_operario` y `usuario_orden`. **Prohibido en este plan**: se restaura con `UPDATE ... FROM` (Escenario 2). |
-| 3 | `systemctl restart` / `nginx` en Vercel | No tienen sentido: en Vercel no hay servidor propio ni acceso a la máquina. El rollback del frontend se hace en el panel: *Deployments* → elegir el despliegue anterior que funcionaba → **Instant Rollback** / *Promote to Production* (o `vercel rollback` desde la CLI). El backend de Texticode corre en Docker, así que allí el rollback es volver al commit anterior y `docker compose up -d --build`. |
+| 3 | `systemctl restart` / `nginx` | No tienen sentido: Texticode no administra servidores propios. El frontend vive en Cloudflare y el backend en Render; el rollback se hace en cada panel (Cloudflare: *Deployments* → versión anterior → **Rollback**; Render: *Events* → despliegue anterior → **Rollback**) o revirtiendo el PR en GitHub, que vuelve a desplegar ambos. |
 
 ### 7.5 Escenarios de recuperación de Texticode
 
@@ -633,7 +673,7 @@ docker rm -f texticode-restore        # al terminar
 
 | RPO | RTO | Complejidad | Probado |
 |---|---|---|---|
-| 24 h (≤ 7 días si solo queda el semanal de Drive) | 4 h | Alta | **Laboratorio 2 / simulacro** — [COMPLETAR] |
+| 24 h (≤ 7 días si solo queda el semanal de Drive) | 4 h | Alta | **Laboratorio 2** (08/12/2026, Docker): RTO ≈ 9 min · simulacro: pendiente |
 
 1. Confirmar la pérdida (panel de Supabase, estado del proyecto) y **activar el DRP** (Sección 8).
 2. Crear un proyecto Supabase nuevo (o usar el de prueba), región cercana, **PostgreSQL 17**.
@@ -654,8 +694,8 @@ docker rm -f texticode-restore        # al terminar
                -L lista.toc texticode_semanal_FECHA.dump
     ```
 5. Validar con Anexo A (contra el último conteo registrado) y Anexo B.
-6. Actualizar `DATABASE_URL` en el `.env` del backend con la nueva cadena (procedimiento de rotación de variables ya documentado por el equipo) y reiniciar: `docker compose up -d --build backend`.
-7. El frontend en Vercel **no cambia** (apunta al backend, no a la BD). La app móvil tampoco.
+6. Actualizar `DATABASE_URL` en Render (*Environment* del servicio) con la nueva cadena del *Session pooler*; Render reinicia el servicio solo.
+7. El frontend en Cloudflare **no cambia** (apunta al backend, no a la BD). La app móvil tampoco.
 8. Pedir a los usuarios que vuelvan a vincular Google Calendar si los tokens restaurados ya expiraron.
 9. **Verificación:** login de un administrador de cada empresa activa, creación de una orden de prueba y su borrado, Anexo B sin errores. Registrar el RTO real.
 
@@ -666,17 +706,10 @@ docker rm -f texticode-restore        # al terminar
 | 0 (frontend/backend) · hasta el respaldo pre-cambio (BD) | 1 h | Media | [COMPLETAR] |
 
 1. Identificar qué se actualizó: frontend, backend, base de datos o varios.
-2. **Frontend (Vercel):** *Deployments* → último despliegue sano → **Instant Rollback**. Tarda segundos.
-3. **Backend (Docker):**
+2. **Frontend (Cloudflare):** panel del Worker `texticode` → *Deployments* → versión anterior sana → **Rollback**. Tarda segundos.
+3. **Backend (Render):** panel del servicio → *Events* → despliegue anterior sano → **Rollback**.
 
-    ```bash
-    cd TEXTICODE
-    git log --oneline -5                  # identificar el último commit sano
-    git checkout <commit_sano> -- BACKEND
-    docker compose up -d --build backend
-    ```
-
-    Luego revertir formalmente con un PR (`git revert`), nunca con push directo a `main`.
+    Luego revertir formalmente con un PR (`git revert`), nunca con push directo a `main`; al integrarse, el flujo `copiar-a-kvnwagner` vuelve a desplegar.
 4. **Base de datos (migración fallida):** si existe script de rollback probado de esa fase, ejecutarlo dentro de una transacción. Si no existe o falla: restaurar el respaldo `precambio` tomado en el paso 2 de 6.6 con el procedimiento del Escenario 3 (sobre el mismo proyecto: `pg_restore --clean --if-exists`, **solo** tras confirmarlo dos integrantes).
 5. **Verificación:** la versión anterior responde, login correcto, Anexo B sin errores; documentar la causa en el post-mortem.
 
@@ -781,7 +814,7 @@ Anuncio del docente: *"Su base de datos de producción desapareció. Recupérenl
 | ¿Se cumplió? | [COMPLETAR] |
 | Datos perdidos (RPO real) | [COMPLETAR] (antigüedad del respaldo usado) |
 | Fallas del documento detectadas | [COMPLETAR] |
-| Cambios hechos al documento después del simulacro | [COMPLETAR] → registrar como versión 1.1 |
+| Cambios hechos al documento después del simulacro | [COMPLETAR] → registrar como versión 1.3 |
 
 ### 9.4 Prueba técnica de los scripts (entorno de preparación)
 
@@ -815,7 +848,7 @@ Lección aplicada al documento: la restauración que estaba escrita inicialmente
 |---|---|---|---|---|
 | Último respaldo con más de 26 h | `monitor_backup.sh` (antigüedad) | **Alta** | Ejecutar `backup.sh diario` manual y revisar el Programador de tareas | Kevin Wagner; si no responde en 2 h, Camilo Tibambre |
 | Respaldo vacío o < 20 KB | `backup.sh` falla / `monitor_backup.sh` (tamaño) | **Crítica** | No confiar en ese archivo; repetir respaldo; revisar `DB_URL` y versión de `pg_dump` | Kevin Wagner + Camilo Tibambre |
-| Respaldo con menos de 15 tablas con datos | `backup.sh` (`pg_restore --list`) | **Crítica** | Igual que el anterior | Kevin Wagner + Camilo Tibambre |
+| Respaldo con menos de 17 tablas con datos | `backup.sh` (`pg_restore --list`) | **Crítica** | Igual que el anterior | Kevin Wagner + Camilo Tibambre |
 | Huella SHA-256 no coincide | `monitor_backup.sh` (`sha256sum -c`) | **Crítica** | Archivo dañado: usar el anterior y revisar el disco | Kevin Wagner |
 | Línea `ERROR` en `backup.log` | `monitor_backup.sh` | Media | Revisar el mensaje y corregir | Kevin Wagner |
 | Semanal no llegó a Drive en 8 días | Revisión de la carpeta Drive en el monitoreo semanal | Media | Ejecutar `backup.sh semanal`; verificar sincronización de Drive | Kevin Castro |
@@ -866,10 +899,10 @@ else
   alerta ALTA "Falta el archivo de huella $(basename "$HUELLA")"
 fi
 
-# 4. Contenido: debe tener 15 tablas con datos
+# 4. Contenido: debe tener 17 tablas con datos
 if command -v pg_restore >/dev/null 2>&1; then
   TABLAS=$(pg_restore --list "$ULTIMO" 2>/dev/null | grep -c "TABLE DATA" || true)
-  [ "$TABLAS" -ge 15 ] || alerta CRITICA "Solo $TABLAS tablas con datos (esperadas 15)"
+  [ "$TABLAS" -ge 17 ] || alerta CRITICA "Solo $TABLAS tablas con datos (esperadas 17)"
 fi
 
 # 5. Espacio LIBRE (columna Avail, no Use%)
@@ -898,7 +931,7 @@ $ ./monitor_backup.sh ; echo "exit=$?"
 ALERTA [ALTA] El último respaldo tiene 72 horas
 ALERTA [CRITICA] Respaldo sospechosamente pequeño: 0 bytes
 ALERTA [ALTA] Falta el archivo de huella texticode_diario_prueba.sha256
-ALERTA [CRITICA] Solo 0 tablas con datos (esperadas 15)
+ALERTA [CRITICA] Solo 0 tablas con datos (esperadas 17)
 Total de alertas: 4
 exit=1
 ```
@@ -1016,8 +1049,8 @@ Se lleva en una hoja compartida del equipo (no dentro de la BD de producción, p
 
 | Fecha y hora | Tipo | Archivo | Tamaño | SHA-256 (16 car.) | Tablas | Resultado | Verificó |
 |---|---|---|---|---|---|---|---|
-| [COMPLETAR] | Manual (Lab. 1) | texticode_diario_AAAA-MM-DD_HH-MM.dump | [ ] KB | [ ] | 15 | [OK/FALLO] | [ ] |
-| [COMPLETAR] | Restauración (Lab. 2) | (mismo archivo) | — | [ ] | 15/15 | RTO [ ] min | [ ] |
+| 08/12/2026 22:48 | Manual (Lab. 1) | texticode_diario_2026-12-08_22-48.dump | 92,1 KB | f347128301702fe4 | 16 | OK | Kevin Wagner |
+| 08/12/2026 22:50 | Restauración (Lab. 2, Docker) | (mismo archivo) | — | f347128301702fe4 | 16/16 | RTO ≈ 9 min | Kevin Wagner |
 | [COMPLETAR] | Simulacro | | | | | RTO [ ] min | [ ] |
 
 ### 13.2 Lista de verificación mensual
@@ -1038,7 +1071,8 @@ Se lleva en una hoja compartida del equipo (no dentro de la BD de producción, p
 |---|---|---|---|
 | 1.0 | 29/10/2026 | Equipo Texticode | Versión inicial: 12 secciones, datos reales de la BD, scripts de respaldo y monitoreo, 4 escenarios, DRP |
 | 1.1 | 04/11/2026 | Equipo Texticode | Formato institucional en PDF y nota de relación con la Propuesta comercial (Supabase Pro para la operación de ISATEX) |
-| 1.2 | [COMPLETAR] | [ ] | Correcciones después del simulacro |
+| 1.2 | 08/12/2026 | Kevin Wagner | Laboratorios 1 y 2 ejecutados sobre producción (respaldo de 92,1 KB, 16/16 tablas restauradas, RTO ≈ 9 min); hallazgos H1 a H5; Anexo A automático; scripts en `DATABASE/respaldo/`; despliegue actualizado a Cloudflare y Render |
+| 1.3 | [COMPLETAR] | [ ] | Correcciones después del simulacro |
 
 ### 13.4 Próxima revisión
 
@@ -1060,24 +1094,18 @@ Se lleva en una hoja compartida del equipo (no dentro de la BD de producción, p
 ## Anexo A — Conteo de registros (todas las tablas)
 
 ```sql
--- anexo_a_conteos.sql
-SELECT 'empresa' AS tabla, COUNT(*) FROM public.empresa
-UNION ALL SELECT 'empresa_config',         COUNT(*) FROM public.empresa_config
-UNION ALL SELECT 'rol',                    COUNT(*) FROM public.rol
-UNION ALL SELECT 'usuario',                COUNT(*) FROM public.usuario
-UNION ALL SELECT 'usuario_empresa',        COUNT(*) FROM public.usuario_empresa
-UNION ALL SELECT 'material',               COUNT(*) FROM public.material
-UNION ALL SELECT 'material_movimiento',    COUNT(*) FROM public.material_movimiento
-UNION ALL SELECT 'orden_produccion',       COUNT(*) FROM public.orden_produccion
-UNION ALL SELECT 'orden_material',         COUNT(*) FROM public.orden_material
-UNION ALL SELECT 'orden_operario',         COUNT(*) FROM public.orden_operario
-UNION ALL SELECT 'usuario_orden',          COUNT(*) FROM public.usuario_orden
-UNION ALL SELECT 'comprobantes',           COUNT(*) FROM public.comprobantes
-UNION ALL SELECT 'observacion_operario',   COUNT(*) FROM public.observacion_operario
-UNION ALL SELECT 'google_calendar_tokens', COUNT(*) FROM public.google_calendar_tokens
-UNION ALL SELECT 'tokens_recuperacion',    COUNT(*) FROM public.tokens_recuperacion
-ORDER BY 1;
+-- anexo_a_conteos.sql — Conteo de TODAS las tablas del esquema public (16 en producción al 08/12/2026).
+-- Se arma con las tablas que existen, así no falla si la base tiene una tabla más o una menos.
+SELECT t.table_name AS tabla,
+       (xpath('/row/c/text()',
+              query_to_xml(format('SELECT COUNT(*) AS c FROM public.%I', t.table_name), false, true, '')
+       ))[1]::text::int AS filas
+  FROM information_schema.tables t
+ WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
+ ORDER BY 1;
 ```
+
+Copia ejecutable en `DATABASE/respaldo/anexo_a_conteos.sql` (junto con `anexo_b_validacion.sql`).
 
 ## Anexo B — Consultas de validación de integridad
 
