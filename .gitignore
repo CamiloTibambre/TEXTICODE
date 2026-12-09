@@ -31,3 +31,9 @@ sonar/evidencias/lcov-report-*/
 sonar/evidencias/perfil-captura/
 sonar/evidencias/jest-*.json
 sonar/evidencias/sonarqube-error.txt
+
+# Respaldos de la base de datos (nunca al repositorio: tienen datos reales)
+*.dump
+*.sql.gz
+*.gpg
+*.sha256
