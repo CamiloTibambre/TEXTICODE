@@ -196,6 +196,16 @@ describe('RF-006 · Recuperar contraseña', () => {
     expect(correo.html).toMatch(/cambiar-contrasena\?token=[a-f0-9]{64}/)
   })
 
+  test('rechaza al instante un correo enorme sin consultar la base (hotspot S5852)', async () => {
+    const inicio = Date.now()
+    const res = await request(app).post('/api/auth/recuperar-contrasena').send({ email: 'a@' + '.'.repeat(50000) + '@' })
+
+    expect(res.status).toBe(400)
+    expect(Date.now() - inicio).toBeLessThan(500)
+    expect(db.ejecuto('tokens_recuperacion')).toBe(false)
+    expect(sendgrid.send).not.toHaveBeenCalled()
+  })
+
   test('valida el enlace antes de mostrar el formulario (token vencido o usado = inválido)', async () => {
     db.cuando('FROM tokens_recuperacion', [])
     const malo = await request(app).get('/api/auth/validar-token?token=abc')
