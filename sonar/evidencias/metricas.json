@@ -1,8 +1,8 @@
 ﻿{
-    "fecha":  "2026-12-07 09:19:16",
+    "fecha":  "2026-12-10 23:25:05",
     "version":  "10.7.0.96327",
     "rama":  "kvnwagner_rama",
-    "commit":  "923d7e6",
+    "commit":  "0d12d08",
     "proyecto":  {
                      "component":  {
                                        "key":  "texticode",
@@ -10,31 +10,13 @@
                                        "qualifier":  "TRK",
                                        "measures":  [
                                                         {
-                                                            "metric":  "sqale_rating",
-                                                            "value":  "1.0",
-                                                            "bestValue":  true
+                                                            "metric":  "alert_status",
+                                                            "value":  "OK"
                                                         },
                                                         {
-                                                            "metric":  "lines_to_cover",
-                                                            "value":  "4829"
-                                                        },
-                                                        {
-                                                            "metric":  "complexity",
-                                                            "value":  "3203"
-                                                        },
-                                                        {
-                                                            "metric":  "reliability_rating",
-                                                            "value":  "1.0",
-                                                            "bestValue":  true
-                                                        },
-                                                        {
-                                                            "metric":  "files",
-                                                            "value":  "92"
-                                                        },
-                                                        {
-                                                            "metric":  "bugs",
-                                                            "value":  "0",
-                                                            "bestValue":  true
+                                                            "metric":  "sqale_debt_ratio",
+                                                            "value":  "0.1",
+                                                            "bestValue":  false
                                                         },
                                                         {
                                                             "metric":  "branch_coverage",
@@ -42,45 +24,36 @@
                                                             "bestValue":  false
                                                         },
                                                         {
-                                                            "metric":  "alert_status",
-                                                            "value":  "OK"
+                                                            "metric":  "security_review_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "security_hotspots",
-                                                            "value":  "18",
-                                                            "bestValue":  false
+                                                            "metric":  "lines_to_cover",
+                                                            "value":  "4830"
+                                                        },
+                                                        {
+                                                            "metric":  "complexity",
+                                                            "value":  "3207"
+                                                        },
+                                                        {
+                                                            "metric":  "vulnerabilities",
+                                                            "value":  "0",
+                                                            "bestValue":  true
                                                         },
                                                         {
                                                             "metric":  "cognitive_complexity",
-                                                            "value":  "2464",
+                                                            "value":  "2465",
                                                             "bestValue":  false
                                                         },
                                                         {
-                                                            "metric":  "duplicated_blocks",
-                                                            "value":  "20",
+                                                            "metric":  "code_smells",
+                                                            "value":  "130",
                                                             "bestValue":  false
                                                         },
                                                         {
                                                             "metric":  "uncovered_lines",
-                                                            "value":  "1877",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "functions",
-                                                            "value":  "1193"
-                                                        },
-                                                        {
-                                                            "metric":  "code_smells",
-                                                            "value":  "133",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "ncloc",
-                                                            "value":  "23606"
-                                                        },
-                                                        {
-                                                            "metric":  "sqale_debt_ratio",
-                                                            "value":  "0.1",
+                                                            "value":  "1875",
                                                             "bestValue":  false
                                                         },
                                                         {
@@ -89,33 +62,60 @@
                                                             "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "coverage",
-                                                            "value":  "55.3",
+                                                            "metric":  "sqale_index",
+                                                            "value":  "709",
                                                             "bestValue":  false
                                                         },
                                                         {
-                                                            "metric":  "vulnerabilities",
+                                                            "metric":  "bugs",
                                                             "value":  "0",
                                                             "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "sqale_index",
-                                                            "value":  "724",
+                                                            "metric":  "coverage",
+                                                            "value":  "55.4",
                                                             "bestValue":  false
                                                         },
                                                         {
-                                                            "metric":  "security_review_rating",
-                                                            "value":  "5.0",
-                                                            "bestValue":  false
+                                                            "metric":  "sqale_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "line_coverage",
-                                                            "value":  "61.1",
-                                                            "bestValue":  false
+                                                            "metric":  "files",
+                                                            "value":  "92"
+                                                        },
+                                                        {
+                                                            "metric":  "functions",
+                                                            "value":  "1195"
+                                                        },
+                                                        {
+                                                            "metric":  "ncloc",
+                                                            "value":  "23624"
+                                                        },
+                                                        {
+                                                            "metric":  "security_hotspots",
+                                                            "value":  "0",
+                                                            "bestValue":  true
                                                         },
                                                         {
                                                             "metric":  "duplicated_lines_density",
                                                             "value":  "1.6",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "line_coverage",
+                                                            "value":  "61.2",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "reliability_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "duplicated_blocks",
+                                                            "value":  "20",
                                                             "bestValue":  false
                                                         }
                                                     ]
@@ -129,24 +129,13 @@
                                       "path":  "BACKEND",
                                       "measures":  [
                                                        {
-                                                           "metric":  "duplicated_lines_density",
-                                                           "value":  "4.5",
-                                                           "bestValue":  false
+                                                           "metric":  "bugs",
+                                                           "value":  "0",
+                                                           "bestValue":  true
                                                        },
                                                        {
-                                                           "metric":  "security_hotspots",
-                                                           "value":  "7",
-                                                           "bestValue":  false
-                                                       },
-                                                       {
-                                                           "metric":  "branch_coverage",
-                                                           "value":  "49.4",
-                                                           "bestValue":  false
-                                                       },
-                                                       {
-                                                           "metric":  "coverage",
-                                                           "value":  "54.6",
-                                                           "bestValue":  false
+                                                           "metric":  "lines_to_cover",
+                                                           "value":  "2692"
                                                        },
                                                        {
                                                            "metric":  "code_smells",
@@ -154,39 +143,18 @@
                                                            "bestValue":  false
                                                        },
                                                        {
-                                                           "metric":  "bugs",
-                                                           "value":  "0",
+                                                           "metric":  "sqale_rating",
+                                                           "value":  "1.0",
                                                            "bestValue":  true
                                                        },
                                                        {
-                                                           "metric":  "sqale_debt_ratio",
-                                                           "value":  "0.2",
+                                                           "metric":  "duplicated_lines_density",
+                                                           "value":  "4.5",
                                                            "bestValue":  false
                                                        },
                                                        {
-                                                           "metric":  "line_coverage",
-                                                           "value":  "58.1",
-                                                           "bestValue":  false
-                                                       },
-                                                       {
-                                                           "metric":  "lines_to_cover",
-                                                           "value":  "2691"
-                                                       },
-                                                       {
-                                                           "metric":  "functions",
-                                                           "value":  "321"
-                                                       },
-                                                       {
-                                                           "metric":  "files",
-                                                           "value":  "32"
-                                                       },
-                                                       {
-                                                           "metric":  "ncloc",
-                                                           "value":  "6126"
-                                                       },
-                                                       {
-                                                           "metric":  "reliability_rating",
-                                                           "value":  "1.0",
+                                                           "metric":  "security_hotspots",
+                                                           "value":  "0",
                                                            "bestValue":  true
                                                        },
                                                        {
@@ -195,19 +163,8 @@
                                                            "bestValue":  false
                                                        },
                                                        {
-                                                           "metric":  "security_review_rating",
-                                                           "value":  "5.0",
-                                                           "bestValue":  false
-                                                       },
-                                                       {
-                                                           "metric":  "sqale_index",
-                                                           "value":  "276",
-                                                           "bestValue":  false
-                                                       },
-                                                       {
-                                                           "metric":  "uncovered_lines",
-                                                           "value":  "1127",
-                                                           "bestValue":  false
+                                                           "metric":  "complexity",
+                                                           "value":  "1259"
                                                        },
                                                        {
                                                            "metric":  "cognitive_complexity",
@@ -215,13 +172,13 @@
                                                            "bestValue":  false
                                                        },
                                                        {
-                                                           "metric":  "complexity",
-                                                           "value":  "1258"
+                                                           "metric":  "uncovered_lines",
+                                                           "value":  "1125",
+                                                           "bestValue":  false
                                                        },
                                                        {
-                                                           "metric":  "sqale_rating",
-                                                           "value":  "1.0",
-                                                           "bestValue":  true
+                                                           "metric":  "ncloc",
+                                                           "value":  "6134"
                                                        },
                                                        {
                                                            "metric":  "vulnerabilities",
@@ -229,9 +186,52 @@
                                                            "bestValue":  true
                                                        },
                                                        {
+                                                           "metric":  "files",
+                                                           "value":  "32"
+                                                       },
+                                                       {
+                                                           "metric":  "reliability_rating",
+                                                           "value":  "1.0",
+                                                           "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "security_review_rating",
+                                                           "value":  "1.0",
+                                                           "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "branch_coverage",
+                                                           "value":  "49.5",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "sqale_debt_ratio",
+                                                           "value":  "0.1",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "line_coverage",
+                                                           "value":  "58.2",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "functions",
+                                                           "value":  "321"
+                                                       },
+                                                       {
                                                            "metric":  "security_rating",
                                                            "value":  "1.0",
                                                            "bestValue":  true
+                                                       },
+                                                       {
+                                                           "metric":  "sqale_index",
+                                                           "value":  "276",
+                                                           "bestValue":  false
+                                                       },
+                                                       {
+                                                           "metric":  "coverage",
+                                                           "value":  "54.7",
+                                                           "bestValue":  false
                                                        }
                                                    ]
                                   }
@@ -244,8 +244,8 @@
                                        "path":  "FRONTEND/src",
                                        "measures":  [
                                                         {
-                                                            "metric":  "bugs",
-                                                            "value":  "0",
+                                                            "metric":  "sqale_rating",
+                                                            "value":  "1.0",
                                                             "bestValue":  true
                                                         },
                                                         {
@@ -254,56 +254,9 @@
                                                             "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "complexity",
-                                                            "value":  "1945"
-                                                        },
-                                                        {
-                                                            "metric":  "branch_coverage",
-                                                            "value":  "42.4",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "cognitive_complexity",
-                                                            "value":  "1311",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "coverage",
-                                                            "value":  "56.2",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
                                                             "metric":  "security_hotspots",
-                                                            "value":  "11",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "line_coverage",
-                                                            "value":  "64.9",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "ncloc",
-                                                            "value":  "17480"
-                                                        },
-                                                        {
-                                                            "metric":  "duplicated_lines_density",
-                                                            "value":  "0.6",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "files",
-                                                            "value":  "60"
-                                                        },
-                                                        {
-                                                            "metric":  "duplicated_blocks",
-                                                            "value":  "4",
-                                                            "bestValue":  false
-                                                        },
-                                                        {
-                                                            "metric":  "uncovered_lines",
-                                                            "value":  "750",
-                                                            "bestValue":  false
+                                                            "value":  "0",
+                                                            "bestValue":  true
                                                         },
                                                         {
                                                             "metric":  "vulnerabilities",
@@ -311,8 +264,22 @@
                                                             "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "sqale_index",
-                                                            "value":  "448",
+                                                            "metric":  "uncovered_lines",
+                                                            "value":  "750",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "security_review_rating",
+                                                            "value":  "1.0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "ncloc",
+                                                            "value":  "17490"
+                                                        },
+                                                        {
+                                                            "metric":  "line_coverage",
+                                                            "value":  "64.9",
                                                             "bestValue":  false
                                                         },
                                                         {
@@ -321,8 +288,25 @@
                                                             "bestValue":  true
                                                         },
                                                         {
-                                                            "metric":  "security_review_rating",
-                                                            "value":  "5.0",
+                                                            "metric":  "sqale_index",
+                                                            "value":  "433",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "files",
+                                                            "value":  "60"
+                                                        },
+                                                        {
+                                                            "metric":  "complexity",
+                                                            "value":  "1948"
+                                                        },
+                                                        {
+                                                            "metric":  "lines_to_cover",
+                                                            "value":  "2138"
+                                                        },
+                                                        {
+                                                            "metric":  "code_smells",
+                                                            "value":  "86",
                                                             "bestValue":  false
                                                         },
                                                         {
@@ -331,21 +315,37 @@
                                                             "bestValue":  false
                                                         },
                                                         {
-                                                            "metric":  "sqale_rating",
-                                                            "value":  "1.0",
-                                                            "bestValue":  true
-                                                        },
-                                                        {
-                                                            "metric":  "lines_to_cover",
-                                                            "value":  "2138"
+                                                            "metric":  "duplicated_blocks",
+                                                            "value":  "4",
+                                                            "bestValue":  false
                                                         },
                                                         {
                                                             "metric":  "functions",
-                                                            "value":  "872"
+                                                            "value":  "874"
                                                         },
                                                         {
-                                                            "metric":  "code_smells",
-                                                            "value":  "89",
+                                                            "metric":  "coverage",
+                                                            "value":  "56.2",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "branch_coverage",
+                                                            "value":  "42.4",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "bugs",
+                                                            "value":  "0",
+                                                            "bestValue":  true
+                                                        },
+                                                        {
+                                                            "metric":  "cognitive_complexity",
+                                                            "value":  "1312",
+                                                            "bestValue":  false
+                                                        },
+                                                        {
+                                                            "metric":  "duplicated_lines_density",
+                                                            "value":  "0.6",
                                                             "bestValue":  false
                                                         }
                                                     ]
@@ -371,6 +371,13 @@
                                                                  },
                                                                  {
                                                                      "status":  "OK",
+                                                                     "metricKey":  "new_security_hotspots_reviewed",
+                                                                     "comparator":  "LT",
+                                                                     "errorThreshold":  "100",
+                                                                     "actualValue":  "100.0"
+                                                                 },
+                                                                 {
+                                                                     "status":  "OK",
                                                                      "metricKey":  "new_violations",
                                                                      "comparator":  "GT",
                                                                      "errorThreshold":  "0",
@@ -386,15 +393,15 @@
                                           }
                     },
     "issues":  {
-                   "total":  133,
+                   "total":  130,
                    "p":  1,
                    "ps":  1,
                    "paging":  {
                                   "pageIndex":  1,
                                   "pageSize":  1,
-                                  "total":  133
+                                  "total":  130
                               },
-                   "effortTotal":  724,
+                   "effortTotal":  709,
                    "issues":  [
                                   {
                                       "key":  "3c05cdcd-553b-47cb-8658-f07f607e8610",
@@ -467,7 +474,7 @@
                                       "values":  [
                                                      {
                                                          "val":  "MAJOR",
-                                                         "count":  76
+                                                         "count":  73
                                                      },
                                                      {
                                                          "val":  "MINOR",
@@ -492,7 +499,7 @@
                                       "values":  [
                                                      {
                                                          "val":  "CODE_SMELL",
-                                                         "count":  133
+                                                         "count":  130
                                                      },
                                                      {
                                                          "val":  "BUG",
@@ -509,11 +516,11 @@
                                       "values":  [
                                                      {
                                                          "val":  "MAINTAINABILITY",
-                                                         "count":  133
+                                                         "count":  130
                                                      },
                                                      {
                                                          "val":  "RELIABILITY",
-                                                         "count":  3
+                                                         "count":  0
                                                      },
                                                      {
                                                          "val":  "SECURITY",
@@ -538,11 +545,11 @@
                                                      },
                                                      {
                                                          "val":  "LOW",
-                                                         "count":  54
+                                                         "count":  51
                                                      },
                                                      {
                                                          "val":  "MEDIUM",
-                                                         "count":  61
+                                                         "count":  60
                                                      }
                                                  ]
                                   },
@@ -602,10 +609,6 @@
                                                          "count":  2
                                                      },
                                                      {
-                                                         "val":  "Web:S6807",
-                                                         "count":  2
-                                                     },
-                                                     {
                                                          "val":  "javascript:S1128",
                                                          "count":  2
                                                      },
@@ -630,10 +633,6 @@
                                                          "count":  1
                                                      },
                                                      {
-                                                         "val":  "Web:S6840",
-                                                         "count":  1
-                                                     },
-                                                     {
                                                          "val":  "Web:AvoidCommentedOutCodeCheck",
                                                          "count":  1
                                                      },
@@ -653,7 +652,7 @@
                      "paging":  {
                                     "pageIndex":  1,
                                     "pageSize":  1,
-                                    "total":  18
+                                    "total":  16
                                 },
                      "hotspots":  [
                                       {
@@ -662,12 +661,13 @@
                                           "project":  "texticode",
                                           "securityCategory":  "xss",
                                           "vulnerabilityProbability":  "HIGH",
-                                          "status":  "TO_REVIEW",
+                                          "status":  "REVIEWED",
+                                          "resolution":  "SAFE",
                                           "line":  95,
                                           "message":  "Make sure bypassing Vue built-in sanitization is safe here.",
                                           "author":  "stevanwagner1@gmail.com",
                                           "creationDate":  "2026-10-29T01:57:20+0000",
-                                          "updateDate":  "2026-12-07T02:27:04+0000",
+                                          "updateDate":  "2026-12-10T23:31:47+0000",
                                           "textRange":  {
                                                             "startLine":  95,
                                                             "endLine":  95,
