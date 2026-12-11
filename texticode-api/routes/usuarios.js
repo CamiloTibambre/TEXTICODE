@@ -91,7 +91,7 @@ router.post('/', async (req, res) => {
     const [result] = await pool.query(`
       INSERT INTO usuario (Id_Rol, Nombre_Completo, Nombre_Usuario, Correo, Telefono, Estado, Contrasena)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `, [Id_Rol, Nombre_Completo, Nombre_Usuario, Correo, Telefono || null, Estado || 'activo', hash])
+    `, [Id_Rol, Nombre_Completo, Nombre_Usuario, Correo || null, Telefono || null, Estado || 'activo', hash])
 
     res.status(201).json({ mensaje: 'Usuario creado', Id_Usuario: result.insertId })
   } catch (err) {
@@ -112,14 +112,14 @@ router.put('/:id', async (req, res) => {
         UPDATE usuario
         SET Id_Rol=?, Nombre_Completo=?, Nombre_Usuario=?, Correo=?, Telefono=?, Estado=?, Contrasena=?
         WHERE Id_Usuario=?
-      `, [Id_Rol, Nombre_Completo, Nombre_Usuario, Correo, Telefono || null, Estado, hash, req.params.id])
+      `, [Id_Rol, Nombre_Completo, Nombre_Usuario, Correo || null, Telefono || null, Estado, hash, req.params.id])
     } else {
       // No se envió contraseña — mantener la actual
       await pool.query(`
         UPDATE usuario
         SET Id_Rol=?, Nombre_Completo=?, Nombre_Usuario=?, Correo=?, Telefono=?, Estado=?
         WHERE Id_Usuario=?
-      `, [Id_Rol, Nombre_Completo, Nombre_Usuario, Correo, Telefono || null, Estado, req.params.id])
+      `, [Id_Rol, Nombre_Completo, Nombre_Usuario, Correo || null, Telefono || null, Estado, req.params.id])
     }
 
     res.json({ mensaje: 'Usuario actualizado' })
