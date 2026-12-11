@@ -6,7 +6,8 @@ WORKDIR /app
 
 # Primero solo las dependencias, para aprovechar la caché de Docker
 COPY package*.json ./
-RUN npm ci --omit=dev
+# --ignore-scripts: ninguna dependencia de producción necesita scripts de instalación
+RUN npm ci --omit=dev --ignore-scripts
 
 # Luego el resto del código
 COPY . .
@@ -14,6 +15,9 @@ COPY . .
 # Puerto de la API
 ENV PORT=3001
 EXPOSE 3001
+
+# Se ejecuta con el usuario sin privilegios "node" de la imagen, no como root
+USER node
 
 # Arranque
 CMD ["node", "index.js"]

@@ -19,7 +19,7 @@ CARACT = [
 M = [
  # ---------- Adecuación funcional
  ('M01','AF','Completitud funcional','Requisitos funcionales con prueba automatizada','RF con al menos un caso Jest / RF especificados','≥ 80 %','61 / 75 = 81,3 %','Cumple','Pruebas Jest (BACKEND/__tests__, FRONTEND/tests); Especificación 02.2','—'),
- ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','398 / 398 = 100 %','Cumple','Ejecución del 7/12/2026 (235 backend y 163 frontend)','—'),
+ ('M02','AF','Corrección funcional','Pruebas automatizadas aprobadas','Casos aprobados / casos ejecutados (Jest)','100 %','399 / 399 = 100 %','Cumple','Ejecución del 10/12/2026 (236 backend y 163 frontend)','—'),
  ('M02b','AF','Corrección funcional','Pantallas que cargan sin errores del API','Pantallas sin respuestas 4xx o 5xx al cargar / pantallas con rol','100 %','15 / 15 = 100 % (antes 14 / 15: Pedidos y Entregas recibía 404; defecto D2 corregido)','Cumple','Medición en Chrome con sesión de cada rol (Anexo C)','—'),
  ('M03','AF','Corrección funcional','Suite heredada de pruebas de aislamiento','Casos aprobados / casos ejecutados (node:test, BACKEND/test)','100 %','69 / 81 = 85,2 %','Parcial','Ejecución de node --test test/*.test.js el 6/12/2026','RNF-008'),
  ('M04','AF','Pertinencia funcional','Casos de prueba de aceptación aprobados','Casos aprobados / casos diseñados (QA manual)','100 %','43 / 43 = 100 %','Cumple','Informe QA Texticode, partes 1 a 4','—'),
@@ -48,7 +48,7 @@ M = [
  ('M21','FI','Recuperabilidad','Respaldo y restauración probados','Plan aprobado y evidencia de copia y restauración','Plan + evidencias','Plan v1.2 con RPO 24 h y RTO 4 h. Laboratorios del 8/12/2026 sobre producción: respaldo de 92,1 KB en 20,7 s con huella SHA-256; restauración con 16 / 16 tablas iguales, validación de integridad sin errores e inicio de sesión contra la copia; RTO real de unos 9 min','Cumple','Plan de Respaldo y Recuperación v1.2 (secciones 6.2, 7.3 y 7.6) y capturas en evidencias_laboratorios/','RNF-018'),
  # ---------- Seguridad
  ('M22','SE','Resistencia','Vulnerabilidades detectadas por análisis estático','Vulnerabilidades abiertas en SonarQube','0','0','Cumple','SonarQube 10.7','RNF-012'),
- ('M23','SE','Resistencia','Puntos sensibles de seguridad revisados','Hotspots revisados / hotspots detectados','100 %','0 / 18 = 0 %','No cumple','SonarQube 10.7','—'),
+ ('M23','SE','Resistencia','Puntos sensibles de seguridad revisados','Hotspots revisados / hotspots detectados','100 %','18 / 18 = 100 % (15 seguros; 3 corregidos el 10/12/2026)','Cumple','SonarQube 10.7, revisión del 10/12/2026','—'),
  ('M24','SE','Confidencialidad','Contraseñas cifradas','Prueba de almacenamiento con bcrypt','100 %','Pruebas RF-008 y RF-014 confirman hash bcrypt','Cumple','Pruebas Jest del backend','RNF-004'),
  ('M25','SE','Autenticidad','Política de contraseña validada en el servidor','Contraseñas débiles rechazadas por el API','100 %','4 / 4 contraseñas débiles rechazadas','Cumple','Prueba RF-006 del backend','RNF-005'),
  ('M26','SE','Autenticidad','Vencimiento de sesión y corte de acceso','JWT_EXPIRES y prueba con usuario desactivado','8 h','8 h por defecto; el usuario desactivado recibe 403','Cumple','config/env.js; prueba RF-011','RNF-006'),

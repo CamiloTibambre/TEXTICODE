@@ -234,7 +234,9 @@ router.post('/recuperar-contrasena', async (req, res) => {
   const { email } = req.body
   console.log('[recuperar-contrasena] solicitud recibida')
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // El largo se revisa antes de la expresión regular: un texto enorme haría que la
+  // validación tardara demasiado y bloqueara la API (hotspot S5852 de SonarQube).
+  if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     console.log('[recuperar-contrasena] correo con formato inválido, se corta aquí')
     return res.status(400).json({ mensaje: 'El correo no es válido.' })
   }

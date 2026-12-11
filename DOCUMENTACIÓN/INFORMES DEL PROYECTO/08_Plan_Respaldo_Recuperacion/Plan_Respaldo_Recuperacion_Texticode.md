@@ -8,9 +8,9 @@
 | **Integrantes** | Kevin Stevan Wagner Montenegro · Andrés Felipe Lancheros · Camilo Andrés Tibambre · Kevin Andrés Castro |
 | **Responsable técnico** | Kevin Wagner |
 | **Docente** | Ing. Edwin Marín |
-| **Fecha de preparación** | 29 de octubre de 2026 (v1.1: 4 de noviembre de 2026; v1.2: 8 de diciembre de 2026) |
-| **Versión** | 1.2 |
-| **Estado** | En revisión (Laboratorios 1 y 2 ejecutados el 08/12/2026; pendiente: simulacro en clase) |
+| **Fecha de preparación** | 29 de octubre de 2026 (v1.1: 4 de noviembre de 2026; v1.2: 8 de diciembre de 2026; v1.3: 10 de diciembre de 2026) |
+| **Versión** | 1.3 |
+| **Estado** | Vigente (Laboratorios 1 y 2 ejecutados el 08/12/2026; el simulacro completo es una prueba semestral, sección 9) |
 | **Documento de referencia** | Guía de aprendizaje "Plan de Respaldo y Recuperación de Datos" (modelo `02.6_Plan_Respaldo_Datos.md`, sistema EBS) |
 
 > **Cómo leer este documento.** Los datos de la base (tablas, filas, tamaño, versión, políticas, triggers) son **reales**, consultados en modo solo lectura el 29/10/2026 sobre el proyecto Supabase de Texticode. Los campos marcados **[COMPLETAR]** son evidencias que el equipo debe llenar al ejecutar los laboratorios y el simulacro (tiempos medidos, capturas, huellas SHA-256). No se publican aquí la referencia del proyecto, la URL, contraseñas ni datos personales.
@@ -563,7 +563,7 @@ docker start texticode-backend
 
 En la consola del backend debe aparecer `base "postgres"` (la copia), no `texticode` (la base de desarrollo).
 
-**Evidencia del Laboratorio 2** (08/12/2026, variante en Docker local; la restauración sobre un proyecto Supabase de prueba queda para el simulacro):
+**Evidencia del Laboratorio 2** (08/12/2026, variante en Docker local; la restauración sobre un proyecto Supabase de prueba queda para el primer simulacro semestral):
 
 | Dato | Resultado |
 |---|---|
@@ -673,7 +673,7 @@ En la consola del backend debe aparecer `base "postgres"` (la copia), no `textic
 
 | RPO | RTO | Complejidad | Probado |
 |---|---|---|---|
-| 24 h (≤ 7 días si solo queda el semanal de Drive) | 4 h | Alta | **Laboratorio 2** (08/12/2026, Docker): RTO ≈ 9 min · simulacro: pendiente |
+| 24 h (≤ 7 días si solo queda el semanal de Drive) | 4 h | Alta | **Laboratorio 2** (08/12/2026, Docker): RTO ≈ 9 min · simulacro completo: semestral |
 
 1. Confirmar la pérdida (panel de Supabase, estado del proyecto) y **activar el DRP** (Sección 8).
 2. Crear un proyecto Supabase nuevo (o usar el de prueba), región cercana, **PostgreSQL 17**.
@@ -775,7 +775,7 @@ Ver **Anexo B**. Todas usan **llaves foráneas por id** (`Id_Cliente`, `Id_Orden
 | Verificación off-site | Descargar desde la web de Drive el último `.gpg`, descifrar y comparar huella | Mensual | Kevin Castro | 20 min |
 | Restauración en Docker | Restaurar el último diario, Anexo A y B | Mensual (día 1) | Camilo Tibambre | 30 min |
 | Restauración de un registro | Escenario 1 con una orden de prueba | Trimestral | Kevin Castro + Kevin Wagner | 45 min |
-| Simulacro completo | Escenario 3 + DRP con tiempos reales | Semestral (y en clase) | Todo el equipo | 2–4 h |
+| Simulacro completo | Escenario 3 + DRP con tiempos reales | Semestral | Todo el equipo | 2–4 h |
 
 ### 9.2 Procedimiento de la prueba mensual
 
@@ -786,14 +786,14 @@ Ver **Anexo B**. Todas usan **llaves foráneas por id** (`Id_Cliente`, `Id_Orden
 5. Restaurar **solo una tabla** para practicar: `pg_restore -d "$R" -t comprobantes --data-only ...` en una base vacía con estructura.
 6. Registrar resultado en la tabla de control y borrar el contenedor.
 
-### 9.3 Simulacro final (en clase)
+### 9.3 Simulacro completo (semestral)
 
-Anuncio del docente: *"Su base de datos de producción desapareció. Recupérenla usando solo sus backups y su documento."*
+Escenario: *"La base de datos de producción desapareció. Recupérenla usando solo los respaldos y este documento."* El simulacro se hace cada semestre; el primero coincide con la próxima revisión del plan (13.4).
 
-- **Ejecuta:** [COMPLETAR, propuesto: Kevin Wagner] · **Lee el documento en voz alta:** [COMPLETAR, propuesto: Camilo Tibambre] · **Cronometra y registra:** [COMPLETAR, propuesto: Andrés Lancheros / Kevin Castro]
+- **Ejecuta:** Kevin Wagner · **Lee el documento en voz alta:** Camilo Tibambre · **Cronometra y registra:** Andrés Lancheros y Kevin Castro
 - Regla: si un paso no está escrito, se anota como **falla del documento**.
 
-**Reporte del simulacro** *(llenar)*:
+**Formato del reporte del simulacro** *(se llena en cada simulacro)*:
 
 | Hora | Paso del documento | Resultado | Problema encontrado |
 |---|---|---|---|
@@ -814,7 +814,7 @@ Anuncio del docente: *"Su base de datos de producción desapareció. Recupérenl
 | ¿Se cumplió? | [COMPLETAR] |
 | Datos perdidos (RPO real) | [COMPLETAR] (antigüedad del respaldo usado) |
 | Fallas del documento detectadas | [COMPLETAR] |
-| Cambios hechos al documento después del simulacro | [COMPLETAR] → registrar como versión 1.3 |
+| Cambios hechos al documento después del simulacro | [COMPLETAR] → registrar como versión nueva en 13.3 |
 
 ### 9.4 Prueba técnica de los scripts (entorno de preparación)
 
@@ -1049,9 +1049,9 @@ Se lleva en una hoja compartida del equipo (no dentro de la BD de producción, p
 
 | Fecha y hora | Tipo | Archivo | Tamaño | SHA-256 (16 car.) | Tablas | Resultado | Verificó |
 |---|---|---|---|---|---|---|---|
-| 08/12/2026 22:48 | Manual (Lab. 1) | texticode_diario_2026-12-08_22-48.dump | 92,1 KB | f347128301702fe4 | 16 | OK | Kevin Wagner |
-| 08/12/2026 22:50 | Restauración (Lab. 2, Docker) | (mismo archivo) | — | f347128301702fe4 | 16/16 | RTO ≈ 9 min | Kevin Wagner |
-| [COMPLETAR] | Simulacro | | | | | RTO [ ] min | [ ] |
+| 08/12/2026 22:48 | Manual (Lab. 1) | `texticode_diario_2026-12-08_22-48.dump` | 92,1 KB | `f347128301702fe4` | 16 | OK | Kevin Wagner |
+| 08/12/2026 22:50 | Restauración (Lab. 2, Docker) | (mismo archivo) | — | `f347128301702fe4` | 16/16 | RTO ≈ 9 min | Kevin Wagner |
+| [fecha] | Simulacro | | | | | RTO [ ] min | [ ] |
 
 ### 13.2 Lista de verificación mensual
 
@@ -1072,7 +1072,7 @@ Se lleva en una hoja compartida del equipo (no dentro de la BD de producción, p
 | 1.0 | 29/10/2026 | Equipo Texticode | Versión inicial: 12 secciones, datos reales de la BD, scripts de respaldo y monitoreo, 4 escenarios, DRP |
 | 1.1 | 04/11/2026 | Equipo Texticode | Formato institucional en PDF y nota de relación con la Propuesta comercial (Supabase Pro para la operación de ISATEX) |
 | 1.2 | 08/12/2026 | Kevin Wagner | Laboratorios 1 y 2 ejecutados sobre producción (respaldo de 92,1 KB, 16/16 tablas restauradas, RTO ≈ 9 min); hallazgos H1 a H5; Anexo A automático; scripts en `DATABASE/respaldo/`; despliegue actualizado a Cloudflare y Render |
-| 1.3 | [COMPLETAR] | [ ] | Correcciones después del simulacro |
+| 1.3 | 10/12/2026 | Kevin Wagner | El simulacro completo queda como prueba semestral (no se hace en clase); responsables del simulacro asignados; estado del plan: vigente |
 
 ### 13.4 Próxima revisión
 
@@ -1080,14 +1080,11 @@ Se lleva en una hoja compartida del equipo (no dentro de la BD de producción, p
 
 ### 13.5 Aprobación
 
-| Rol | Nombre | Firma | Fecha |
+Con la firma del equipo TEXTICODE, sus integrantes aprueban este plan y se comprometen con sus responsabilidades (sección 11).
+
+| Nombre | Responsabilidad | Firma | Fecha |
 |---|---|---|---|
-| Responsable técnico | Kevin Wagner | ________________ | __/__/____ |
-| Suplente técnico | Camilo Tibambre | ________________ | __/__/____ |
-| Integrante (monitoreo y validación) | Andrés Lancheros | ________________ | __/__/____ |
-| Integrante (comunicación y registro) | Kevin Castro | ________________ | __/__/____ |
-| Compañero que ejecutó el simulacro | [COMPLETAR] | ________________ | __/__/____ |
-| Docente | Ing. Edwin Marín | ________________ | __/__/____ |
+| TEXTICODE | Equipo del proyecto: Kevin Wagner, Camilo Tibambre, Andrés Lancheros y Kevin Castro |  |  |
 
 ---
 
